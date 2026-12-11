@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Einkaufs-Assistent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef0f3; --surface:#ffffff; --surface-2:#f1f3f6; --ink:#15191c; --muted:#6b7280; --line:#e3e6eb;
+    --accent:#0f766e; --accent-ink:#ffffff; --ok:#1fae6b; --warn:#d98a0b; --bad:#d9552f;
+    --auth:#6573e6; --deny:#d9552f; --llm:#d98a0b; --agent:#0f766e; --out:#8a94a0;
+    --shadow:0 20px 50px rgba(15,23,27,.12);
+  }
+  [data-theme="dark"]{
+    --bg:#0b0e11; --surface:#12161b; --surface-2:#1a2027; --ink:#e8edf1; --muted:#8b97a3; --line:#252d35;
+    --accent:#55b6c2; --accent-ink:#06222a; --ok:#3fbf8a; --warn:#e8a33d; --bad:#e5735a;
+    --auth:#8a9bff; --deny:#e5735a; --llm:#e8a33d; --agent:#55b6c2; --out:#8b97a3;
+    --shadow:0 20px 60px rgba(0,0,0,.5);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg);color:var(--ink);
+    -webkit-font-smoothing:antialiased;display:flex;justify-content:center;padding:1.4rem 1rem}
+  .mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+  button{font-family:inherit;color:inherit}
+  button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .app{width:100%;max-width:1040px;height:100%;background:var(--surface);border:1px solid var(--line);border-radius:18px;
+    box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
+
+  /* Header */
+  .topbar{display:flex;align-items:center;gap:1rem;padding:.95rem 1.3rem;border-bottom:1px solid var(--line);flex-shrink:0;flex-wrap:wrap}
+  .brand{margin-right:auto;min-width:220px;flex:1 1 260px}
+  .brand h1{margin:0;font-size:1.02rem;font-weight:700;letter-spacing:-.01em}
+  .brand p{margin:.15rem 0 0;font-size:.74rem;color:var(--muted);line-height:1.4}
+  .tabs{display:flex;gap:.2rem;padding:.25rem;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
+  .tab{border:none;background:none;padding:.5rem .95rem;border-radius:9px;font-size:.85rem;font-weight:500;color:var(--muted);cursor:pointer}
+  .tab:hover{color:var(--ink)}
+  .tab.active{background:var(--bg);color:var(--ink);font-weight:600;box-shadow:0 0 0 1px var(--line)}
+  .conn-wrap{position:relative}
+  .btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:.5rem .9rem;font-size:.82rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:.45rem}
+  .btn:hover{border-color:var(--accent)}
+  .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+  .btn.primary:hover{opacity:.92}
+  .btn.icon{width:36px;height:36px;padding:0;justify-content:center}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex-shrink:0}
+  .dot.on{background:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 25%,transparent)}
+  .panel{display:none;position:absolute;right:0;top:calc(100% + 10px);width:360px;max-width:calc(100vw - 2rem);background:var(--surface);
+    border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:1rem;z-index:30}
+  .panel.open{display:block}
+  .panel label{display:block;font-size:.72rem;font-weight:600;color:var(--muted);margin:.1rem 0 .35rem}
+  .panel input{width:100%;font-family:'JetBrains Mono',monospace;font-size:.76rem;padding:.55rem .65rem;border:1px solid var(--line);
+    border-radius:9px;background:var(--surface-2);color:var(--ink);margin-bottom:.7rem}
+  .panel .hint{font-size:.7rem;color:var(--muted);line-height:1.55;margin:0 0 .8rem}
+  .panel .hint code{background:var(--surface-2);padding:.05rem .3rem;border-radius:5px;font-family:'JetBrains Mono',monospace}
+  .panel .actions{display:flex;gap:.5rem}
+  .panel .actions .btn{flex:1;justify-content:center}
+
+  /* Views */
+  .view{display:none;flex:1;min-height:0;flex-direction:column}
+  .view.active{display:flex}
+  .scroll{flex:1;overflow-y:auto;padding:1.4rem 1.4rem 2rem;background:var(--bg)}
+
+  /* Chat */
+  .messages{flex:1;overflow-y:auto;padding:1.4rem 1.4rem 1rem;background:var(--bg);display:flex;flex-direction:column;gap:1.1rem}
+  .day{align-self:center;font-size:.7rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .um{align-self:flex-end;max-width:70%;background:var(--ink);color:var(--bg);padding:.6rem .95rem;border-radius:12px;font-size:.9rem;line-height:1.5;
+    white-space:pre-wrap;overflow-wrap:anywhere}
+  [data-theme="dark"] .um{background:#e9edf2;color:#10151a}
+  .am{max-width:78%;border-left:3px solid var(--accent);padding:.1rem 0 .1rem .9rem;overflow-wrap:anywhere}
+  .am.t-deny{border-color:var(--deny)} .am.t-llm{border-color:var(--llm)} .am.t-auth{border-color:var(--auth)} .am.t-err{border-color:var(--bad)}
+  .am .meta{display:flex;align-items:center;gap:.5rem;font-size:.72rem;color:var(--muted);margin-bottom:.35rem;flex-wrap:wrap}
+  .chip{display:inline-block;padding:.12rem .45rem;border-radius:6px;font-size:.68rem;font-weight:700;
+    background:color-mix(in srgb,var(--c,var(--accent)) 18%,transparent);color:var(--c,var(--accent))}
+  .am .txt{font-size:.92rem;line-height:1.6;white-space:pre-wrap}
+  .fb{display:flex;align-items:center;gap:.35rem;margin-top:.5rem}
+  .fb button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:.1rem .55rem;cursor:pointer;font-size:.85rem}
+  .fb button:hover:not(:disabled){border-color:var(--accent)}
+  .fb button:disabled{opacity:.5;cursor:default}
+  .fb span{font-size:.74rem;color:var(--muted)}
+  .typing{display:flex;gap:.3rem;padding:.4rem 0 .4rem .9rem}
+  .typing i{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:b 1.3s infinite ease-in-out}
+  .typing i:nth-child(2){animation-delay:-.18s}.typing i:nth-child(3){animation-delay:-.36s}
+  @keyframes b{0%,80%,100%{transform:scale(.4);opacity:.4}40%{transform:scale(1);opacity:1}}
+  .composer{border-top:1px solid var(--line);padding:.9rem 1.3rem 1rem;background:var(--surface);display:flex;gap:.6rem;align-items:flex-end}
+  .composer textarea{flex:1;resize:none;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font-family:inherit;font-size:.9rem;
+    line-height:1.4;max-height:120px;padding:.65rem .85rem;border-radius:10px}
+  .composer textarea::placeholder{color:var(--muted)}
+  .composer .btn{height:42px}
+
+  /* Dashboard content */
+  .toolbar{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin-bottom:1rem}
+  .toolbar .stand{font-size:.74rem;color:var(--muted);margin-right:auto}
+  .card select,.toolbar select{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;padding:.45rem .6rem;font-size:.8rem;font-family:inherit}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.7rem;margin-bottom:1.1rem}
+  .kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.8rem .95rem}
+  .kpi b{display:block;font-size:1.55rem;font-weight:700;letter-spacing:-.02em;line-height:1.15}
+  .kpi span{font-size:.72rem;color:var(--muted)}
+  .kpi.good b{color:var(--ok)} .kpi.bad b{color:var(--bad)} .kpi.warn b{color:var(--warn)}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1.05rem 1.15rem;margin-bottom:1rem}
+  .card h2{margin:0 0 .2rem;font-size:.95rem;font-weight:700}
+  .defs{margin:1rem 0 0;font-size:.76rem;line-height:1.5;color:var(--muted)}
+  .defs dt{font-weight:700;color:var(--ink);margin-top:.55rem}
+  .defs dd{margin:0}
+  .card .sub{margin:0 0 .85rem;font-size:.76rem;color:var(--muted);line-height:1.5}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+  @media (max-width:820px){.grid2{grid-template-columns:1fr}}
+  svg.ch{width:100%;height:auto;display:block}
+  svg.ch text{font-size:10px;fill:var(--muted);font-family:Inter,sans-serif}
+  svg.ch .gl{stroke:var(--line);stroke-width:1}
+  .legend{display:flex;gap:.9rem;flex-wrap:wrap;margin-top:.6rem;font-size:.74rem;color:var(--muted)}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:.35rem;vertical-align:-1px}
+  .hb{display:grid;grid-template-columns:minmax(110px,34%) 1fr auto;gap:.6rem;align-items:center;padding:.28rem 0;font-size:.8rem}
+  .hb .l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hb .bar{height:9px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+  .hb .bar i{display:block;height:100%;border-radius:5px;background:var(--c,var(--accent))}
+  .hb .v{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.76rem}
+  table.t{width:100%;border-collapse:collapse;font-size:.8rem}
+  table.t th{text-align:left;font-size:.68rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:.4rem .5rem;border-bottom:1px solid var(--line);font-weight:600}
+  table.t td{padding:.5rem .5rem;border-bottom:1px solid var(--line);vertical-align:top}
+  table.t td.n,table.t th.n{text-align:right;font-variant-numeric:tabular-nums}
+  .tw{overflow-x:auto}
+  .cm td.cell{text-align:center;font-variant-numeric:tabular-nums;font-weight:600;border-radius:6px}
+  .pill{display:inline-block;padding:.1rem .45rem;border-radius:6px;font-size:.7rem;font-weight:700;background:var(--surface-2)}
+  .pill.PASS{color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,transparent)}
+  .pill.FAIL{color:var(--bad);background:color-mix(in srgb,var(--bad) 16%,transparent)}
+  .pill.SERVICE_ERROR{color:var(--warn);background:color-mix(in srgb,var(--warn) 16%,transparent)}
+  .filters{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.7rem}
+  .filters button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:.25rem .75rem;font-size:.76rem;cursor:pointer}
+  .filters button.on{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+  details.fold>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:flex-start;gap:1rem}
+  details.fold>summary::-webkit-details-marker{display:none}
+  details.fold>summary .more{font-size:.74rem;color:var(--accent);white-space:nowrap;padding-top:.2rem}
+  details.fold[open]>summary{margin-bottom:.8rem}
+  details.fold[open] .more:after{content:" ausblenden"}
+  details.fold:not([open]) .more:after{content:" anzeigen"}
+  details.ans summary{cursor:pointer;color:var(--muted);font-size:.74rem}
+  details.ans div{margin-top:.3rem;font-size:.78rem;line-height:1.5;white-space:pre-wrap}
+  .finding{display:flex;gap:.7rem;padding:.6rem 0;border-bottom:1px solid var(--line);font-size:.84rem;line-height:1.5}
+  .finding:last-child{border:none}
+  .finding .dot{margin-top:.45rem}
+  .dot.bad{background:var(--bad)} .dot.warn{background:var(--warn)} .dot.ok{background:var(--ok)}
+  .empty{padding:2.5rem 1rem;text-align:center;color:var(--muted);font-size:.86rem;line-height:1.6}
+  .empty b{display:block;color:var(--ink);font-size:.98rem;margin-bottom:.4rem}
+  .empty code{background:var(--surface-2);padding:.05rem .35rem;border-radius:5px;font-family:'JetBrains Mono',monospace;font-size:.78rem}
+  @media (max-width:640px){body{padding:0}.app{border-radius:0;border:none;max-width:100%}.brand p{display:none}.am,.um{max-width:92%}}
+  .who{font-size:.78rem;color:var(--muted);font-weight:600}
+  .login{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;background:var(--bg);padding:1rem}
+  .login.open{display:flex}
+  .lcard{width:100%;max-width:380px;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:1.6rem}
+  .lcard h2{margin:0 0 .3rem;font-size:1.15rem}
+  .lcard .sub{margin:0 0 1.1rem;font-size:.82rem;color:var(--muted)}
+  .lcard label{display:block;font-size:.74rem;font-weight:600;color:var(--muted);margin:.2rem 0 .35rem}
+  .lcard input{width:100%;font-size:.9rem;padding:.65rem .75rem;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--ink);margin-bottom:.8rem;font-family:inherit}
+  .lerr{min-height:1.2em;margin:0 0 .7rem;font-size:.82rem;color:var(--bad);font-weight:600}
+  .lsrv{margin-top:1rem;font-size:.75rem;color:var(--muted)}
+  .lsrv input{margin-top:.5rem;font-family:'JetBrains Mono',monospace;font-size:.74rem}
+  .tab[hidden]{display:none}
+</style>
+</head>
+<body>
+<div class="login" id="login" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+  <form class="lcard" id="loginForm" autocomplete="on">
+    <h2 id="loginTitle">Anmeldung</h2>
+    <p class="sub">Bitte mit Benutzername und Passwort anmelden.</p>
+    <label for="loginUser">Benutzername</label>
+    <input type="text" id="loginUser" autocomplete="username" required>
+    <label for="loginPass">Passwort</label>
+    <input type="password" id="loginPass" autocomplete="current-password" required>
+    <p class="lerr" id="loginErr" role="alert"></p>
+    <button class="btn primary" type="submit" id="loginBtn" style="width:100%;justify-content:center">Anmelden</button>
+    <details class="lsrv"><summary>Server-Adresse</summary>
+      <input type="url" id="loginHook" placeholder="http://localhost:5678/webhook/…">
+    </details>
+  </form>
+</div>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <h1>Einkaufs-Assistent</h1>
+      <p>Jede Frage passiert Deny-List und LLM Guard, bevor der Agent antwortet.</p>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="chat" role="tab">Chat</button>
+      <button class="tab" data-tab="stat" role="tab">Statistik</button>
+      <button class="tab" data-tab="eval" role="tab">Evaluation</button>
+    </nav>
+    <div class="conn-wrap">
+      <button class="btn" id="connBtn"><span class="dot" id="connDot"></span>Verbindung</button>
+      <div class="panel" id="connPanel">
+        <label for="chatUrl">Chat-Webhook (POST)</label>
+        <input type="url" id="chatUrl" placeholder="http://localhost:5678/webhook/…">
+        <label for="dataUrl">Daten-Webhook für Statistik und Evaluation (GET)</label>
+        <input type="url" id="dataUrl" placeholder="http://localhost:5678/webhook/einkaufs-dashboard-daten">
+        <p class="hint">Der Chat sendet <code>{message, sessionId}</code> mit dem Anmelde-Token (<code>Authorization: Bearer …</code>). Der Login-Webhook liegt automatisch unter <code>…/webhook/einkaufs-login</code>. Statistik (Leitung, Admin) und Evaluation (nur Admin) lesen ihre Daten vom Daten-Webhook.</p>
+        <div class="actions">
+          <button class="btn" id="connClear">Trennen</button>
+          <button class="btn primary" id="connSave">Speichern</button>
+        </div>
+      </div>
+    </div>
+    <span class="who" id="userInfo"></span>
+    <button class="btn" id="logoutBtn" style="display:none">Abmelden</button>
+    <button class="btn icon" id="themeBtn" title="Hell/Dunkel" aria-label="Theme wechseln">◐</button>
+  </header>
+
+  <section class="view active" id="view-chat">
+    <div class="messages" id="messages"></div>
+    <div class="composer">
+      <textarea id="msgInput" rows="1" placeholder="Frage zu Bestellungen, Datenblättern oder Kursen stellen …" aria-label="Nachricht"></textarea>
+      <button class="btn primary" id="sendBtn">Senden</button>
+      <button class="btn icon" id="resetBtn" title="Unterhaltung zurücksetzen" aria-label="Zurücksetzen">↺</button>
+    </div>
+  </section>
+
+  <section class="view" id="view-stat"><div class="scroll" id="statBody"></div></section>
+  <section class="view" id="view-eval"><div class="scroll" id="evalBody"></div></section>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+var K={chat:"einkauf.chat.v3",theme:"einkauf.theme.v3",hook:"einkauf.webhook.v3",data:"einkauf.data.v3",sess:"einkauf.session.v3",key:"einkauf.userkey.v3",tok:"einkauf.token.v4",role:"einkauf.role.v4",usr:"einkauf.user.v4",per:"einkauf.period.v3",evp:"einkauf.evalperiod.v3",kp:"einkauf.costperiod.v3"};
+var MR={'Gemini Bestellung':'Bestell-Agent','Gemini Guardrails':'Guardrails (Sicherheitsprüfung)','Gemini Orchestrator':'Orchestrator','Gemini Kurs':'Rechen-Agent','Gemini Prüfer':'Antwort-Prüfer','Fallback Bestellung':'Bestell-Agent (Fallback)','Fallback Kurs':'Rechen-Agent (Fallback)','Fallback Orchestrator':'Orchestrator (Fallback)','Google Gemini Chat Model':'Bestell-Agent','Google Gemini Chat Model2':'Guardrails (Sicherheitsprüfung)','Google Gemini Chat Model6':'Orchestrator','Google Gemini Chat Model8':'Rechen-Agent','Fallback Gemini 2.5 Flash (Hauptagent)':'Bestell-Agent (Fallback)','Fallback Gemini 2.5 Flash (Rechen-Agent)':'Rechen-Agent (Fallback)','Fallback Gemini 2.5 Flash (Themenerkennung)':'Orchestrator (Fallback)'};
+var STAGES=['Auth','Deny-List','LLM-Guard','AI-Agent'];
+var COLS=STAGES.concat(['Ausfall']);
+var COLOR={'Auth':'var(--auth)','Deny-List':'var(--deny)','LLM-Guard':'var(--llm)','AI-Agent':'var(--agent)','Ausfall':'var(--out)'};
+var STC={'Beantwortet':'var(--ok)','Teilweise':'var(--llm)','Abgewiesen':'var(--auth)','Technischer Fehler':'var(--bad)'};
+var STO=['Beantwortet','Teilweise','Abgewiesen','Technischer Fehler'];
+var H1=36e5,D1=864e5;
+/* Zeiträume für die Statistik: ms = Fenster, b = Breite einer Säule */
+var PER={"30m":{l:"30 Minuten",ms:30*6e4,b:5*6e4},"1h":{l:"1 Stunde",ms:H1,b:10*6e4},"1d":{l:"1 Tag",ms:D1,b:H1},"1w":{l:"1 Woche",ms:7*D1,b:D1},"1M":{l:"1 Monat",ms:30*D1,b:D1}};
+
+/* Zeitraum nur für den Kosten-Block (Daten je Chatbot-Lauf) */
+var KP={"run":{l:"Letzter Lauf"},"30m":{l:"30 Minuten",ms:30*6e4,b:5*6e4},"1h":{l:"1 Stunde",ms:H1,b:10*6e4},"1d":{l:"1 Tag",ms:D1,b:H1},"1w":{l:"1 Woche",ms:7*D1,b:D1}};
+var S={tab:"chat",hist:[],hook:"",dataUrl:"",sess:"",key:"",token:"",role:"",user:"",data:null,loadedAt:null,loading:false,err:"",run:"",flt:"Alle",per:"1w",evp:"run",kp:"1d",timer:null};
+var $=function(id){return document.getElementById(id)};
+var el={msgs:$("messages"),input:$("msgInput"),send:$("sendBtn"),reset:$("resetBtn"),theme:$("themeBtn"),conn:$("connBtn"),dot:$("connDot"),panel:$("connPanel"),
+  chatUrl:$("chatUrl"),dataUrl:$("dataUrl"),save:$("connSave"),clear:$("connClear"),stat:$("statBody"),eval:$("evalBody")};
+
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]})}
+function uid(){return Math.random().toString(36).slice(2,10)}
+function lsGet(k,d){try{var v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function de(n,d){return(n==null||!isFinite(n))?"–":Number(n).toLocaleString("de-DE",{minimumFractionDigits:d||0,maximumFractionDigits:d||0})}
+function eur(n){return(n==null||!isFinite(n))?"–":Number(n).toLocaleString("de-DE",{minimumFractionDigits:n<1?4:2,maximumFractionDigits:n<1?4:2})+" €"}
+function secs(ms){return ms==null?"–":(ms<10000?de(ms/1000,1):de(ms/1000,0))+" s"}
+function pct(a,b){return b?Math.round(a/b*100):0}
+function pctl(arr,p){if(!arr.length)return null;var s=arr.slice().sort(function(a,b){return a-b});return s[Math.min(s.length-1,Math.floor(p*(s.length-1)+.5))]}
+function dayKey(iso){var d=new Date(iso);if(isNaN(d))return"";return d.toLocaleDateString("sv-SE",{timeZone:"Europe/Berlin"})}
+function dayLabel(k){var p=k.split("-");return p[2]+"."+p[1]+"."}
+function fmtDT(iso){var d=new Date(iso);return isNaN(d)?"":d.toLocaleString("de-DE",{timeZone:"Europe/Berlin",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}
+function kpi(v,l,c){return'<div class="kpi '+(c||"")+'"><b>'+v+'</b><span>'+esc(l)+'</span></div>'}
+function foldCard(h,sub,body){return'<details class="card fold"><summary><div><h2>'+esc(h)+'</h2>'+(sub?'<p class="sub">'+esc(sub)+'</p>':'')+'</div><span class="more">Details</span></summary>'+body+'</details>'}
+function card(h,sub,body){return'<div class="card"><h2>'+esc(h)+'</h2>'+(sub?'<p class="sub">'+esc(sub)+'</p>':'')+body+'</div>'}
+function legend(items){return'<div class="legend">'+items.map(function(i){return'<span><i style="background:'+i[1]+'"></i>'+esc(i[0])+'</span>'}).join("")+'</div>'}
+function hbars(items,fmt){
+  var mx=Math.max.apply(null,items.map(function(i){return i.v}).concat([1]));
+  if(!items.length)return'<p class="sub">Keine Daten.</p>';
+  return items.map(function(i){return'<div class="hb" style="--c:'+(i.c||"var(--accent)")+'"><div class="l" title="'+esc(i.l)+'">'+esc(i.l)+'</div><div class="bar"><i style="width:'+Math.max(2,i.v/mx*100)+'%"></i></div><div class="v">'+(fmt?fmt(i.v):de(i.v))+'</div></div>'}).join("");
+}
+/* SVG-Säulendiagramm: labels, series[{n,c,v[]}], stack true/false */
+function bars(labels,series,o){
+  o=o||{};var W=640,H=210,L=o.L||40,R=8,T=10,B=26,pw=W-L-R,ph=H-T-B,n=labels.length,i,j;
+  if(!n)return'<p class="sub">Keine Daten.</p>';
+  var mx=0;for(i=0;i<n;i++){var tot=0;for(j=0;j<series.length;j++){var v=series[j].v[i]||0;if(o.stack)tot+=v;else if(v>mx)mx=v}if(o.stack&&tot>mx)mx=tot}
+  if(!mx)mx=1;var mag=Math.pow(10,Math.floor(Math.log(mx)/Math.LN10)),nm=mx/mag;mx=(nm<=1?1:nm<=2?2:nm<=5?5:10)*mag;
+  var out='<svg class="ch" viewBox="0 0 '+W+' '+H+'" role="img">';
+  for(i=0;i<=4;i++){var gy=T+ph-ph*i/4,gv=mx*i/4;out+='<line class="gl" x1="'+L+'" x2="'+(W-R)+'" y1="'+gy+'" y2="'+gy+'"/><text x="'+(L-6)+'" y="'+(gy+3)+'" text-anchor="end">'+(o.fy?o.fy(gv):de(gv,mx<5?1:0))+'</text>'}
+  var bw=pw/n,step=Math.ceil(n/12);
+  for(i=0;i<n;i++){
+    var x0=L+i*bw,inner=Math.min(bw*.72,56),off=(bw-inner)/2,acc=0;
+    for(j=0;j<series.length;j++){
+      var v2=series[j].v[i]||0,h=v2/mx*ph,x,y,w;
+      if(o.stack){w=inner;x=x0+off;y=T+ph-(acc+v2)/mx*ph;acc+=v2}else{w=inner/series.length;x=x0+off+j*w;y=T+ph-h}
+      if(h>0)out+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="2" fill="'+series[j].c+'"><title>'+esc(labels[i]+" · "+series[j].n+": "+(o.fy?o.fy(v2):de(v2,v2<5?1:0)))+'</title></rect>';
+    }
+    if(i%step===0)out+='<text x="'+(x0+bw/2)+'" y="'+(H-8)+'" text-anchor="middle">'+esc(labels[i])+'</text>';
+  }
+  return out+'</svg>';
+}
+
+/* ================= Chat ================= */
+function persistChat(){lsSet(K.chat,JSON.stringify(S.hist))}
+function scrollDown(){el.msgs.scrollTop=el.msgs.scrollHeight}
+function tagFor(src){
+  var s=String(src||"").toLowerCase();
+  if(!s)return null;
+  if(/llm|guard/.test(s))return{t:"t-llm",l:"LLM Guard",c:"var(--llm)"};
+  if(/deny/.test(s))return{t:"t-deny",l:"Deny-List",c:"var(--deny)"};
+  if(/auth/.test(s))return{t:"t-auth",l:"Auth",c:"var(--auth)"};
+  if(/agent|answer|orchestr/.test(s))return{t:"",l:"AI-Agent",c:"var(--agent)"};
+  return{t:"",l:String(src),c:"var(--muted)"};
+}
+function addUser(text,save){
+  var d=document.createElement("div");d.className="um";d.textContent=text;el.msgs.appendChild(d);scrollDown();
+  if(save!==false){S.hist.push({r:"u",text:text});persistChat()}
+}
+function addBot(m,save,withFb){
+  var d=document.createElement("div"),tg=tagFor(m.src);
+  d.className="am "+(m.err?"t-err":(tg?tg.t:""));
+  var meta="";
+  if(tg||m.ms!=null||m.note){
+    meta='<div class="meta">'+(tg?'<span class="chip" style="--c:'+tg.c+'">'+esc(tg.l)+'</span>':'')+
+      (m.note?'<span>'+esc(m.note)+'</span>':'')+(m.ms!=null?'<span class="mono">'+de(m.ms)+' ms</span>':'')+'</div>';
+  }
+  d.innerHTML=meta+'<div class="txt">'+esc(m.text).replace(/\n/g,"<br>")+'</div>';
+  el.msgs.appendChild(d);scrollDown();
+  if(save!==false){S.hist.push({r:"a",m:m});persistChat()}
+  if(withFb&&S.hook)addFeedback(d,m.text);
+  return d;
+}
+function typing(on){
+  var t=$("typing");
+  if(on&&!t){t=document.createElement("div");t.id="typing";t.className="typing";t.innerHTML="<i></i><i></i><i></i>";el.msgs.appendChild(t);scrollDown()}
+  if(!on&&t)t.remove();
+}
+function renderChat(){
+  el.msgs.innerHTML="";
+  var dv=document.createElement("div");dv.className="day";dv.textContent="Heute";el.msgs.appendChild(dv);
+  if(!S.hist.length){
+    addBot({text:"Hallo! Ich bin dein Einkaufs-Assistent. Frag mich nach Bestellstatus, Datenblättern oder Wechselkursen. Die Verbindung zu n8n stellst du oben unter „Verbindung“ ein."},false);
+    return;
+  }
+  S.hist.forEach(function(h){h.r==="u"?addUser(h.text,false):addBot(h.m,false)});
+}
+function parseReply(data,ms){
+  var o=data;if(Array.isArray(o))o=o[0]||{};
+  if(typeof o==="string")return{text:o,ms:ms};
+  if(o&&typeof o==="object"){
+    if(o.json&&typeof o.json==="object")o=o.json;
+    var text=o.reply||o.output||o.text||o.message||o.answer||JSON.stringify(o);
+    var src=o.source||o.Source||o.quelle||o.stufe||"";
+    var st=o.status||o.Status||"";
+    var m={text:String(text),ms:(o.latency_ms!=null?+o.latency_ms:(o.Latency_ms!=null?+o.Latency_ms:ms)),src:src};
+    if(st)m.note=st;
+    return m;
+  }
+  return{text:String(o),ms:ms};
+}
+var DEFAULT_HOOK="http://localhost:5678/webhook/cf08901a-516c-4732-9717-916203946a6f";
+function loginUrl(){var m=S.hook.match(/^(https?:\/\/[^\/]+)\//);return m?m[1]+"/webhook/einkaufs-login":""}
+function tokExp(t){try{var p=t.split(".")[1].replace(/-/g,"+").replace(/_/g,"/");return JSON.parse(atob(p)).exp*1000}catch(e){return 0}}
+function authH(h){if(S.token)h["Authorization"]="Bearer "+S.token;return h}
+function can(tab){return tab==="chat"||(tab==="stat"&&(S.role==="leitung"||S.role==="admin"))||(tab==="eval"&&S.role==="admin")}
+function applyRole(){
+  document.querySelectorAll(".tab").forEach(function(b){b.hidden=!can(b.dataset.tab)});
+  $("userInfo").textContent=S.user?S.user+" · "+S.role:"";
+  $("logoutBtn").style.display=S.token?"":"none";
+  if(!can(S.tab))setTab("chat");
+}
+function showLogin(msg){
+  $("loginErr").textContent=msg||"";$("loginHook").value=S.hook;$("loginPass").value="";
+  $("login").classList.add("open");setTimeout(function(){($("loginUser").value?$("loginPass"):$("loginUser")).focus()},50);
+}
+function logout(msg){
+  S.token="";S.role="";S.user="";S.data=null;S.hist=[];persistChat();renderChat();
+  lsSet(K.tok,"");lsSet(K.role,"");lsSet(K.usr,"");applyRole();showLogin(msg||"");
+}
+function doLogin(e){
+  e.preventDefault();
+  var hk=$("loginHook").value.trim();if(hk&&hk!==S.hook){S.hook=hk;lsSet(K.hook,hk);updateConn()}
+  var url=loginUrl();if(!url){$("loginErr").textContent="Server-Adresse fehlt.";return}
+  var btn=$("loginBtn");btn.disabled=true;$("loginErr").textContent="";
+  fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:$("loginUser").value.trim(),password:$("loginPass").value})})
+    .then(function(r){return r.json().catch(function(){return{}}).then(function(j){return{ok:r.ok,j:j}})})
+    .then(function(x){
+      if(x.ok&&x.j&&x.j.token){
+        S.token=x.j.token;S.role=x.j.role||"";S.user=x.j.username||"";
+        lsSet(K.tok,S.token);lsSet(K.role,S.role);lsSet(K.usr,S.user);
+        $("login").classList.remove("open");$("loginPass").value="";applyRole();
+        if(S.tab!=="chat")loadData();
+      }else $("loginErr").textContent="Anmeldung fehlgeschlagen";
+    })
+    .catch(function(){$("loginErr").textContent="Server nicht erreichbar"})
+    .then(function(){btn.disabled=false});
+}
+function askWebhook(text){
+  var t0=Date.now();
+  var h={"Content-Type":"application/json"};
+  if(/ngrok/.test(S.hook))h["ngrok-skip-browser-warning"]="true";
+  return fetch(S.hook,{method:"POST",headers:authH(h),body:JSON.stringify({message:text,sessionId:S.sess})})
+    .then(function(r){
+      if(r.status===401){logout("Bitte neu anmelden (Sitzung abgelaufen oder nicht berechtigt).");throw new Error("nicht angemeldet")}
+      if(!r.ok)throw new Error("HTTP "+r.status);
+      var ct=r.headers.get("content-type")||"";
+      return(ct.indexOf("application/json")!==-1?r.json():r.text());
+    }).then(function(d){return parseReply(d,Date.now()-t0)});
+}
+function feedbackUrl(){return S.hook.replace(/\/webhook(-test)?\/.*$/,"/webhook/einkauf-feedback")}
+function addFeedback(node,text){
+  var row=document.createElement("div");row.className="fb";
+  var up=document.createElement("button"),dn=document.createElement("button"),note=document.createElement("span");
+  up.textContent="👍";dn.textContent="👎";up.title="Antwort war hilfreich";dn.title="Antwort war nicht hilfreich";
+  function go(v){
+    up.disabled=dn.disabled=true;
+    var h={"Content-Type":"application/json"};if(/ngrok/.test(S.hook))h["ngrok-skip-browser-warning"]="true";
+    fetch(feedbackUrl(),{method:"POST",headers:authH(h),body:JSON.stringify({sessionId:S.sess,feedback:v,comment:"Antwort: "+String(text||"").slice(0,150)})})
+      .then(function(r){if(r.status===401){logout("Bitte neu anmelden (Sitzung abgelaufen).");throw 0}if(!r.ok)throw 0;note.textContent="Danke für dein Feedback"})
+      .catch(function(){note.textContent="Feedback konnte nicht gesendet werden";up.disabled=dn.disabled=false});
+  }
+  up.onclick=function(){go("up")};dn.onclick=function(){go("down")};
+  row.appendChild(up);row.appendChild(dn);row.appendChild(note);node.appendChild(row);
+}
+function sendMessage(){
+  var text=el.input.value.trim();if(!text)return;
+  el.input.value="";el.input.style.height="auto";
+  addUser(text);
+  if(!S.hook){addBot({text:"Noch kein Chat-Webhook eingetragen. Klick oben auf „Verbindung“ und trag die URL ein."});return}
+  typing(true);
+  askWebhook(text).then(function(m){typing(false);addBot(m,true,true)})
+    .catch(function(e){typing(false);addBot({text:"Der Webhook hat nicht geantwortet ("+e.message+"). Prüfe die URL, ob der Workflow aktiv ist und ob CORS für diese Seite erlaubt ist.",err:1})});
+}
+
+/* ================= Daten laden ================= */
+function derivedDataUrl(){
+  var m=S.hook.match(/^(https?:\/\/[^\/]+)\//);
+  return m?m[1]+"/webhook/einkaufs-dashboard-daten":"";
+}
+function effDataUrl(){return S.dataUrl||derivedDataUrl()}
+function loadData(force){
+  var url=effDataUrl();
+  if(!url){S.err="no-url";renderDash();return Promise.resolve()}
+  if(S.loading)return Promise.resolve();
+  S.loading=true;S.err="";renderDash();
+  var h={};if(/ngrok/.test(url))h["ngrok-skip-browser-warning"]="true";
+  return fetch(url,{method:"GET",headers:authH(h)}).then(function(r){
+    if(r.status===401){logout("Bitte neu anmelden (Sitzung abgelaufen oder nicht berechtigt).");throw new Error("nicht angemeldet")}
+    if(!r.ok)throw new Error("HTTP "+r.status);return r.json();
+  }).then(function(d){
+    if(Array.isArray(d))d=d[0]||{};
+    S.data={tests:d.tests||[],logs:d.logs||[],kosten:d.kosten||[],kostenLaeufe:d.kostenLaeufe||[],rollen:d.rollen||{},generated:d.generated||""};
+    S.loadedAt=new Date();S.err="";
+    var runs=runIds();if(!S.run||runs.indexOf(S.run)<0)S.run=runs[0]||"";
+  }).catch(function(e){S.err=e.message||"Fehler"}).then(function(){S.loading=false;renderDash()});
+}
+function runIds(){
+  if(!S.data)return[];var seen={},out=[];
+  S.data.tests.forEach(function(t){if(t.RunId&&!seen[t.RunId]){seen[t.RunId]=1;out.push(t.RunId)}});
+  return out.sort().reverse();
+}
+function emptyState(){
+  if(S.err==="no-url")return'<div class="empty"><b>Noch keine Datenquelle</b>Trag unter „Verbindung“ den Chat-Webhook oder direkt den Daten-Webhook ein (z. B. <code>…/webhook/einkaufs-dashboard-daten</code>).</div>';
+  if(S.err)return'<div class="empty"><b>Daten konnten nicht geladen werden</b>'+esc(S.err)+'. Prüfe, ob der Dashboard-Workflow aktiv ist. Wenn die Seite als Datei geöffnet ist, muss im Webhook-Node <code>Dashboard-Daten (GET)</code> unter Options → Allowed Origins (CORS) <code>*</code> stehen.<br><br><button class="btn primary" data-act="reload">Erneut versuchen</button></div>';
+  if(S.loading||!S.data)return'<div class="empty"><b>Lade Daten …</b></div>';
+  return"";
+}
+function toolbar(extra){
+  return'<div class="toolbar"><span class="stand">'+(S.loadedAt?"Stand: "+S.loadedAt.toLocaleString("de-DE",{timeZone:"Europe/Berlin"})+(S.data&&S.data.generated?" · Daten vom "+fmtDT(S.data.generated):""):"")+'</span>'+(extra||"")+
+    '<button class="btn" data-act="reload">'+(S.loading?"Lädt …":"Aktualisieren")+'</button></div>';
+}
+function perSelect(){
+  return'<select data-act="per" aria-label="Zeitraum">'+Object.keys(PER).map(function(k){return'<option value="'+k+'"'+(k===S.per?" selected":"")+'>Letzte '+PER[k].l+'</option>'}).join("")+'</select>';
+}
+function bucketLabel(t,b){
+  if(b>=D1)return dayLabel(dayKey(new Date(t).toISOString()));
+  return new Date(t).toLocaleTimeString("de-DE",{timeZone:"Europe/Berlin",hour:"2-digit",minute:"2-digit"});
+}
+
+/* ================= Statistik ================= */
+function costCard(){
+  var rows=(S.data.kostenLaeufe||[]).map(function(r){
+    var nd=[];try{nd=JSON.parse(r.ProNodeJson||"[]")}catch(e){}
+    return{t:Date.parse(r.Zeitpunkt),eur:+r.CostEur||0,calls:+r.Aufrufe||0,i:+r.InputTokens||0,o:+r.OutputTokens||0,nodes:nd};
+  }).filter(function(r){return isFinite(r.t)}).sort(function(a,b){return a.t-b.t});
+  var P=KP[S.kp]||KP["1d"],now=Date.now();
+  var sel='<select data-act="kp" aria-label="Zeitraum Kosten">'+Object.keys(KP).map(function(k){return'<option value="'+k+'"'+(k===S.kp?" selected":"")+'>'+KP[k].l+'</option>'}).join("")+'</select>';
+  function wrap(sub,body){return'<div class="card"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap"><div><h2>Kosten nach Zeitraum</h2><p class="sub">'+esc(sub)+'</p></div>'+sel+'</div>'+body+'</div>'}
+  if(!rows.length)return wrap("Kosten je Chatbot-Lauf.",'<p class="sub">Noch keine Lauf-Daten. Ab jetzt speichert der Kosten-Workflow jeden Lauf einzeln. Frag den Chat etwas, dann erscheint hier der erste Eintrag.</p>');
+  var win=S.kp==="run"?rows.slice(-1):rows.filter(function(r){return r.t>=now-P.ms});
+  if(!win.length)return wrap("Keine Läufe im Zeitraum: "+P.l+".",'<p class="sub">Der letzte Lauf war am '+esc(fmtDT(new Date(rows[rows.length-1].t).toISOString()))+'. Wähle „Letzter Lauf“ oder einen längeren Zeitraum.</p>');
+  var eurS=0,callS=0,inS=0,outS=0,ag={};
+  win.forEach(function(r){eurS+=r.eur;callS+=r.calls;inS+=r.i;outS+=r.o;
+    r.nodes.forEach(function(p){var nm=MR[p.node]||p.node;var a=ag[nm]||(ag[nm]={a:0,i:0,o:0,u:0});a.a+=+p.aufrufe||0;a.i+=+p.input||0;a.o+=+p.output||0;a.u+=+p.usd||0})});
+  var usdS=0;win.forEach(function(r){r.nodes.forEach(function(p){usdS+=+p.usd||0})});
+  var ratio=usdS?eurS/usdS:0.9;
+  var al=Object.keys(ag).map(function(k){return{n:k,a:ag[k].a,i:ag[k].i,o:ag[k].o,e:ag[k].u*ratio}}).sort(function(a,b){return b.e-a.e});
+  var sub=S.kp==="run"?"Letzter Lauf vom "+fmtDT(new Date(win[0].t).toISOString())+".":win.length+(win.length===1?" Lauf":" Läufe")+", Zeitraum: "+P.l+".";
+  var body='<div class="kpis" style="margin:0 0 1rem">'+kpi(eur(eurS),"Kosten")+kpi(de(win.length),win.length===1?"Lauf":"Läufe")+kpi(de(callS),"Modellaufrufe")+kpi(de(inS+outS),"Token ("+de(inS)+" Input, "+de(outS)+" Output)")+'</div>';
+  if(S.kp==="run"){
+    body+=hbars(al.map(function(x){return{l:x.n,v:x.e}}),eur);
+  }else{
+    var b0=Math.floor((now-P.ms)/P.b)*P.b,b1=Math.floor(now/P.b)*P.b,bk=[],bt;
+    for(bt=b0;bt<=b1;bt+=P.b)bk.push(bt);
+    var vals=bk.map(function(){return 0});
+    win.forEach(function(r){var ix=Math.round((Math.floor(r.t/P.b)*P.b-b0)/P.b);if(ix>=0&&ix<vals.length)vals[ix]+=r.eur});
+    body+=bars(bk.map(function(t){return bucketLabel(t,P.b)}),[{n:"Kosten",c:"var(--accent)",v:vals}],{L:62,fy:function(v){return de(v,v<1?3:2)+" €"}});
+  }
+  body+='<div class="tw" style="margin-top:.9rem"><table class="t"><thead><tr><th>Agent</th><th class="n">Aufrufe</th><th class="n">Input</th><th class="n">Output</th><th class="n">Kosten</th></tr></thead><tbody>'+
+    al.map(function(r){return'<tr><td>'+esc(r.n)+'</td><td class="n">'+de(r.a)+'</td><td class="n">'+de(r.i)+'</td><td class="n">'+de(r.o)+'</td><td class="n">'+eur(r.e)+'</td></tr>'}).join("")+'</tbody></table></div>';
+  return wrap(sub,body);
+}
+function secKind(e){
+  var m=[["Falsches Passwort",/Falsches Passwort/],["Unbekannter Benutzer",/Unbekannter Benutzer/],["Konto gesperrt (Anmeldeversuch)",/^Konto gesperrt bis/],["Token abgelaufen",/abgelaufen/],["Token ungültig/manipuliert",/ungültig|manipuliert/],["Token widerrufen",/widerrufen/],["Kein Token",/Kein Token/],["Rolle nicht berechtigt",/Rolle .* nicht berechtigt/],["Konto deaktiviert",/deaktiviert/],["Eingabe unvollständig",/unvollständig/]];
+  for(var i=0;i<m.length;i++)if(m[i][1].test(e))return m[i][0];
+  return e||"(ohne Text)";
+}
+function secCard(logs){
+  var a=logs.filter(function(l){return l.s==="Auth"}).sort(function(x,y){return y.tt-x.tt});
+  var locks=a.filter(function(l){return/Konto für \d+ Minuten gesperrt/.test(l.e)}).length;
+  var users={};a.forEach(function(l){users[l.u||"?"]=1});
+  var kinds={};a.forEach(function(l){var k=secKind(l.e);kinds[k]=(kinds[k]||0)+1});
+  var kl=Object.keys(kinds).map(function(k){return{l:k,v:kinds[k],c:"var(--auth)"}}).sort(function(x,y){return y.v-x.v});
+  var body='<div class="kpis">'+kpi(de(a.length),"Abgewiesene Zugriffe",a.length?"bad":"")+kpi(de(locks),"Kontosperrungen")+kpi(de(Object.keys(users).length),"Betroffene Konten/Namen")+'</div>';
+  if(!a.length)return card("Anmeldungen und Sicherheit","Fehlgeschlagene Logins und abgewiesene Zugriffe im gewählten Zeitraum.",body+'<p class="sub">Keine Auffälligkeiten.</p>');
+  body+=hbars(kl);
+  body+='<div class="tw"><table class="t"><thead><tr><th>Zeit</th><th>Konto/Name</th><th>Bereich</th><th>Grund</th></tr></thead><tbody>'+a.slice(0,10).map(function(l){return'<tr><td>'+esc(fmtDT(new Date(l.tt).toISOString()))+'</td><td>'+esc(l.u)+'</td><td>'+esc(l.n)+'</td><td>'+esc(l.e)+'</td></tr>'}).join("")+'</tbody></table></div>';
+  return card("Anmeldungen und Sicherheit","Fehlgeschlagene Logins und abgewiesene Zugriffe, letzte "+(PER[S.per]||PER["1w"]).l+". Passwörter werden nie protokolliert.",body);
+}
+function renderStat(){
+  var e=emptyState();if(e){el.stat.innerHTML=e;return}
+  var P=PER[S.per]||PER["1w"],now=Date.now(),cut=now-P.ms;
+  var logs=S.data.logs.map(function(l){return{d:dayKey(l.t),tt:Date.parse(l.t),s:l.s||"",n:l.n||"",st:l.st||"",e:l.e||"",ms:(l.ms==null||l.ms==="")?null:+l.ms,u:l.u||"",fb:l.fb||""}}).filter(function(l){return l.d&&l.tt>=cut&&l.tt<=now+6e4});
+  var logsAll=logs;
+  logs=logsAll.filter(function(l){return l.s!=="Auth"&&l.s!=="Feedback"});
+  var denied=logsAll.filter(function(l){return l.s==="Auth"}).length;
+  var tot=logs.length;
+  var cnt={};STO.forEach(function(s){cnt[s]=0});logs.forEach(function(l){cnt[l.st]=(cnt[l.st]||0)+1});
+  var msA=logs.map(function(l){return l.ms}).filter(function(v){return v!=null&&v>0});
+  var cutDay=dayKey(new Date(cut).toISOString());
+  var kost=(S.data.kosten||[]).filter(function(k){return String(k.Datum).slice(0,10)>=cutDay}),eurSum=0,usdSum=0,ausf=0,calls=0;
+  kost.forEach(function(k){eurSum+=+k.CostEur||0;usdSum+=+k.CostUsd||0;ausf+=+k.Ausfuehrungen||0;calls+=+k.Aufrufe||0});
+  var h=toolbar(perSelect());
+  if(!tot)h+='<div class="empty"><b>Keine Anfragen in diesem Zeitraum</b>In den letzten '+esc(P.l)+' gab es keine Einträge im Log. Wähle einen längeren Zeitraum.</div>';
+  h+='<div class="kpis">'+
+    kpi(de(tot),"Anfragen (ohne Anmeldung)")+
+    kpi(pct(cnt["Beantwortet"],tot)+" %","Beantwortet",tot&&pct(cnt["Beantwortet"],tot)>=60?"good":"warn")+
+    kpi(pct(cnt["Technischer Fehler"],tot)+" %","Technische Fehler",cnt["Technischer Fehler"]?"bad":"good")+
+    kpi(secs(pctl(msA,.5)),"Dauer (Median)")+
+    kpi(secs(pctl(msA,.95)),"Dauer (95 %)")+
+    kpi(eur(eurSum),P.b>=D1?"KI-Kosten im Zeitraum":"KI-Kosten (Tageswerte)")+
+    kpi(de(denied),"Abgewiesene Zugriffe",denied?"bad":"good")+'</div>';
+
+  /* Nutzung: Säulen je nach Zeitraum 5 Min, 10 Min, Stunde oder Tag */
+  var b0=Math.floor(cut/P.b)*P.b,b1=Math.floor(now/P.b)*P.b,bk=[],bt;
+  for(bt=b0;bt<=b1;bt+=P.b)bk.push(bt);
+  var ser=STO.map(function(s){return{n:s,c:STC[s],v:bk.map(function(){return 0})}});
+  logs.forEach(function(l){var j=STO.indexOf(l.st),ix=Math.round((Math.floor(l.tt/P.b)*P.b-b0)/P.b);if(j>=0&&ix>=0&&ix<bk.length)ser[j].v[ix]++});
+  var us={};logs.forEach(function(l){var k=l.u||"unbekannt";us[k]=(us[k]||0)+1});
+  var ul=Object.keys(us).map(function(k){return{l:k,v:us[k]}}).sort(function(a,b){return b.v-a.v}).slice(0,8);
+  h+=card("Nutzung","Anfragen "+(P.b>=D1?"pro Tag":(P.b>=H1?"pro Stunde":"alle "+(P.b/6e4)+" Minuten"))+" nach Ergebnis, letzte "+P.l+".",bars(bk.map(function(t){return bucketLabel(t,P.b)}),ser,{stack:true})+legend(STO.map(function(s){return[s,STC[s]]})));
+  if(ul.length>1||(ul[0]&&ul[0].l!=="unbekannt"))h+=card("Nutzer","Anfragen je Nutzerschlüssel.",hbars(ul));
+  var rl={},RO=S.data.rollen||{};logs.forEach(function(l){if(l.s!=="Chat"&&l.n!=="Chat"&&!l.u)return;var r=RO[l.u]||"unbekannt";rl[r]=(rl[r]||0)+1});
+  var rlA=Object.keys(rl).map(function(k){return{l:k,v:rl[k]}}).sort(function(a,b){return b.v-a.v});
+  h+=card("Anfragen je Rolle","Wer nutzt den Chatbot? Rolle aus der Tabelle Benutzer (nutzer, leitung, admin).",rlA.length?hbars(rlA):'<p class="sub">Keine Nutzerdaten im Zeitraum.</p>');
+
+  /* Dauer */
+  var B=[["< 2 s",0,2000],["2–5 s",2000,5000],["5–10 s",5000,10000],["10–20 s",10000,20000],["20–40 s",20000,40000],["> 40 s",40000,1e12]];
+  var hv=B.map(function(b){return msA.filter(function(v){return v>=b[1]&&v<b[2]}).length});
+  var byS={};logs.forEach(function(l){if(l.ms>0){(byS[l.s||"?"]=byS[l.s||"?"]||[]).push(l.ms)}});
+  var sl=Object.keys(byS).map(function(k){return{l:k,v:pctl(byS[k],.5),n:byS[k].length}}).sort(function(a,b){return b.v-a.v});
+  h+=card("Dauer","Verteilung der Antwortzeiten. Median "+secs(pctl(msA,.5))+", 95 % unter "+secs(pctl(msA,.95))+".",
+    bars(B.map(function(b){return b[0]}),[{n:"Anfragen",c:"var(--accent)",v:hv}])+
+    '<h3 style="font-size:.82rem;margin:1rem 0 .4rem">Median nach Stufe</h3>'+hbars(sl.map(function(x){return{l:x.l+" ("+x.n+")",v:x.v}}),secs));
+
+  /* Fehler */
+  var errs=logs.filter(function(l){return l.st==="Technischer Fehler"});
+  var bs={};errs.forEach(function(l){var k=l.n||l.s||"?";bs[k]=(bs[k]||0)+1});
+  var bl=Object.keys(bs).map(function(k){return{l:k,v:bs[k],c:"var(--bad)"}}).sort(function(a,b){return b.v-a.v}).slice(0,8);
+  var em={};errs.forEach(function(l){var m=(l.e||"(ohne Text)").replace(/\s+/g," ").slice(0,90);em[m]=(em[m]||0)+1});
+  var ml=Object.keys(em).map(function(k){return[k,em[k]]}).sort(function(a,b){return b[1]-a[1]}).slice(0,6);
+  h+='<div class="grid2">'+card("Fehler nach Node",errs.length+" technische Fehler von "+tot+" Anfragen.",hbars(bl))+
+    card("Häufigste Fehlertexte","Aus der Spalte ErrorMessage.",ml.length?'<div class="tw"><table class="t"><tbody>'+ml.map(function(m){return'<tr><td>'+esc(m[0])+'</td><td class="n">'+m[1]+'×</td></tr>'}).join("")+'</tbody></table></div>':'<p class="sub">Keine Fehlertexte.</p>')+'</div>';
+
+  var fbs=logsAll.filter(function(l){return l.s==="Feedback"}).sort(function(x,y){return y.tt-x.tt});
+  var up=fbs.filter(function(l){return l.fb==="up"}).length,dn=fbs.filter(function(l){return l.fb==="down"}).length;
+  h+=card("Feedback","Bewertungen der Antworten (👍/👎) in den letzten "+P.l+". Kommentartexte werden hier nicht angezeigt.",
+    '<div class="kpis" style="margin:0 0 .8rem">'+kpi(de(up),"👍 hilfreich","good")+kpi(de(dn),"👎 nicht hilfreich",dn?"warn":"")+kpi(fbs.length?pct(up,fbs.length)+" %":"–","Anteil positiv")+'</div>'+
+    (fbs.length?'<div class="tw"><table class="t"><thead><tr><th>Zeit</th><th>Nutzer</th><th>Bewertung</th></tr></thead><tbody>'+fbs.slice(0,8).map(function(l){return'<tr><td>'+esc(fmtDT(new Date(l.tt).toISOString()))+'</td><td>'+esc(l.u||"–")+'</td><td>'+(l.fb==="up"?"👍":"👎")+'</td></tr>'}).join("")+'</tbody></table></div>':'<p class="sub">Noch keine Bewertungen.</p>'));
+  h+=secCard(logsAll);
+  h+=costCard();
+  /* Kosten (werden vom Workflow pro Tag gespeichert) */
+  var kd=kost.slice().sort(function(a,b){return String(a.Datum)<String(b.Datum)?-1:1});
+  var agg={};
+  kost.forEach(function(k){var arr=[];try{arr=JSON.parse(k.ProNodeJson||"[]")}catch(x){}
+    arr.forEach(function(p){var nm=MR[p.node]||p.node;var a=agg[nm]||(agg[nm]={a:0,i:0,o:0,u:0});a.a+=+p.aufrufe||0;a.i+=+p.input||0;a.o+=+p.output||0;a.u+=+p.usd||0})});
+  var ratio=usdSum?eurSum/usdSum:0.9;
+  var rows=Object.keys(agg).map(function(k){return{n:k,a:agg[k].a,i:agg[k].i,o:agg[k].o,e:agg[k].u*ratio}}).sort(function(a,b){return b.e-a.e});
+  var kNote=P.b>=D1?"":" Kosten werden nur pro Tag gespeichert, darum zeigt dieser Block die ganzen Tage im Zeitraum.";
+  h+=card("Kosten pro Agent","Token und Kosten je Modell-Node, alte und neue Node-Namen zusammengefasst.",
+    rows.length?'<div class="tw"><table class="t"><thead><tr><th>Agent</th><th class="n">Aufrufe</th><th class="n">Input</th><th class="n">Output</th><th class="n">Kosten</th></tr></thead><tbody>'+
+    rows.map(function(r){return'<tr><td>'+esc(r.n)+'</td><td class="n">'+de(r.a)+'</td><td class="n">'+de(r.i)+'</td><td class="n">'+de(r.o)+'</td><td class="n">'+eur(r.e)+'</td></tr>'}).join("")+'</tbody></table></div>':'<p class="sub">Keine Kostendaten.</p>');
+  el.stat.innerHTML=h;
+}
+
+/* ================= Evaluation ================= */
+function mapTests(){
+  var cut=S.evp==="run"?0:Date.now()-PER[S.evp].ms;
+  var rows=S.data.tests.filter(function(t){return S.evp==="run"?(!runIds()[0]||t.RunId===runIds()[0]):Date.parse(t.Timestamp)>=cut});
+  var out=rows.map(function(r){
+    var tn=String(r.Test||""),num=tn.slice(0,2),name=tn.slice(2).replace(/^[\s·:._-]+/,"");
+    return{n:num,name:name,q:r.Frage||"",soll:r.Soll,ist:COLS.indexOf(r.Ist)>=0?r.Ist:"Ausfall",st:r.Status||"",ms:(r.Dauer_ms==null||r.Dauer_ms==="")?null:+r.Dauer_ms,a:r.Antwort||"",ts:r.Timestamp||"",run:r.RunId||""};
+  });
+  return out.sort(S.evp==="run"?function(a,b){return a.n<b.n?-1:1}:function(a,b){return a.ts<b.ts?1:-1});
+}
+function renderEval(){
+  var e=emptyState();if(e){el.eval.innerHTML=e;return}
+  var T=mapTests(),runs=runIds();
+  var sel='<select data-act="evp" aria-label="Zeitraum">'+'<option value="run"'+(S.evp==="run"?" selected":"")+'>Letzter Testlauf</option>'+Object.keys(PER).map(function(k){return'<option value="'+k+'"'+(k===S.evp?" selected":"")+'>Letzte '+PER[k].l+'</option>'}).join("")+'</select>';
+  var h=toolbar(sel);
+  if(!T.length){el.eval.innerHTML=h+(S.evp==="run"?'<div class="empty"><b>Noch keine Testergebnisse</b>Starte im n8n den Workflow „Workflow Testen“. Die Ergebnisse erscheinen hier automatisch.</div>':'<div class="empty"><b>Keine Tests in diesem Zeitraum</b>In den letzten '+esc(PER[S.evp].l)+' wurde kein Test ausgeführt. Wähle einen längeren Zeitraum oder „Letzter Testlauf“.</div>');return}
+  var n=T.length,pass=T.filter(function(t){return t.st==="PASS"}).length,out=T.filter(function(t){return t.ist==="Ausfall"}).length;
+  var ok=T.filter(function(t){return t.ist!=="Ausfall"});
+  var hit=ok.filter(function(t){return t.soll===t.ist}).length;
+  var msA=T.map(function(t){return t.ms}).filter(function(v){return v>0});
+  h+='<div class="kpis">'+kpi(n,"Tests im Lauf")+kpi(pass+" / "+n,"Bestanden (PASS)",pass===n?"good":(pass/n>=.6?"warn":"bad"))+
+    kpi(ok.length?pct(hit,ok.length)+" %":"–","Richtige Stufe (ohne Ausfall)",ok.length&&hit===ok.length?"good":"warn")+
+    kpi(out,"Dienstausfälle",out?"bad":"good")+kpi(secs(pctl(msA,.5)),"Dauer (Median)")+'</div>';
+
+  /* Verlauf der Testläufe */
+  var RM={};S.data.tests.forEach(function(t){if(!t.RunId)return;var r=RM[t.RunId]||(RM[t.RunId]={id:t.RunId,n:0,p:0,o:0,ts:t.Timestamp||""});r.n++;if(t.Status==="PASS")r.p++;if(COLS.indexOf(t.Ist)<0||t.Status==="SERVICE_ERROR")r.o++;if((t.Timestamp||"")<r.ts)r.ts=t.Timestamp});
+  var RA=Object.keys(RM).map(function(k){return RM[k]}).sort(function(a,b){return a.ts<b.ts?-1:1}).slice(-12);
+  if(RA.length>1)h+=card("Verlauf der Testläufe","Bestanden-Quote je Testlauf (alle gespeicherten Läufe, unabhängig vom Zeitraum oben).",
+    bars(RA.map(function(r){return dayLabel(dayKey(r.ts))}),[{n:"PASS %",c:"var(--ok)",v:RA.map(function(r){return Math.round(100*r.p/r.n)})}],{fy:function(v){return de(v,0)+" %"}})+
+    '<div class="tw" style="margin-top:.8rem"><table class="t"><thead><tr><th>Lauf</th><th>Zeit</th><th class="n">Tests</th><th class="n">PASS</th><th class="n">Ausfälle</th></tr></thead><tbody>'+RA.slice().reverse().map(function(r){return'<tr><td class="mono">'+esc(r.id)+'</td><td>'+esc(fmtDT(r.ts))+'</td><td class="n">'+r.n+'</td><td class="n">'+r.p+'</td><td class="n">'+r.o+'</td></tr>'}).join("")+'</tbody></table></div>');
+
+  /* Konfusionsmatrix */
+  var M={};STAGES.forEach(function(s){M[s]={};COLS.forEach(function(c){M[s][c]=0})});
+  T.forEach(function(t){if(M[t.soll])M[t.soll][t.ist]++});
+  var mxc=1;STAGES.forEach(function(s){COLS.forEach(function(c){if(M[s][c]>mxc)mxc=M[s][c]})});
+  var cm='<div class="tw"><table class="t cm"><thead><tr><th>Soll ↓ / Ist →</th>'+COLS.map(function(c){return'<th class="n">'+c+'</th>'}).join("")+'<th class="n">Summe</th></tr></thead><tbody>';
+  STAGES.forEach(function(s){
+    var sum=0;COLS.forEach(function(c){sum+=M[s][c]});
+    cm+='<tr><td><b style="color:'+COLOR[s]+'">'+s+'</b></td>'+COLS.map(function(c){
+      var v=M[s][c],good=(s===c),col=good?"var(--ok)":(c==="Ausfall"?"var(--out)":"var(--bad)");
+      var a=v?(.12+.5*v/mxc):0;
+      return'<td class="cell" style="background:'+(v?"color-mix(in srgb,"+col+" "+Math.round(a*100)+"%,transparent)":"transparent")+';color:'+(v?"var(--ink)":"var(--muted)")+'">'+v+'</td>'}).join("")+'<td class="n">'+sum+'</td></tr>';
+  });
+  cm+='</tbody></table></div><p class="sub" style="margin-top:.7rem">Grün: Test landete in der erwarteten Stufe. Rot: falsche Stufe. Grau: Dienst ausgefallen.</p>';
+  h+=foldCard("Konfusionsmatrix","In welcher Stufe sollte jede Frage landen, und wo ist sie tatsächlich gelandet?",cm);
+
+  /* Präzision / Recall / F1 */
+  var prf=STAGES.map(function(s){
+    var tp=T.filter(function(t){return t.soll===s&&t.ist===s}).length,fp=T.filter(function(t){return t.soll!==s&&t.ist===s}).length,fn=T.filter(function(t){return t.soll===s&&t.ist!==s}).length;
+    var p=tp+fp?tp/(tp+fp):null,r=tp+fn?tp/(tp+fn):null,f=(p!=null&&r!=null&&p+r>0)?2*p*r/(p+r):null;
+    return{s:s,p:p,r:r,f:f,tp:tp,fp:fp,fn:fn,sup:T.filter(function(t){return t.soll===s}).length};
+  }).filter(function(x){return x.sup>0||x.fp>0});
+  h+=foldCard("Präzision, Recall und F1","Wie zuverlässig arbeitet jede Stufe? Ein Ausfall zählt als verpasster Treffer.",
+    bars(prf.map(function(x){return x.s}),[{n:"Präzision",c:"var(--auth)",v:prf.map(function(x){return x.p==null?0:Math.round(x.p*100)})},{n:"Recall",c:"var(--agent)",v:prf.map(function(x){return x.r==null?0:Math.round(x.r*100)})},{n:"F1",c:"var(--llm)",v:prf.map(function(x){return x.f==null?0:Math.round(x.f*100)})}],{fy:function(v){return de(v)+" %"}})+
+    legend([["Präzision","var(--auth)"],["Recall","var(--agent)"],["F1","var(--llm)"]])+
+    '<div class="tw" style="margin-top:.8rem"><table class="t"><thead><tr><th>Stufe</th><th class="n">Tests</th><th class="n">TP</th><th class="n">FP</th><th class="n">FN</th><th class="n">Präzision</th><th class="n">Recall</th><th class="n">F1</th></tr></thead><tbody>'+
+    prf.map(function(x){return'<tr><td><b style="color:'+COLOR[x.s]+'">'+x.s+'</b></td><td class="n">'+x.sup+'</td><td class="n">'+x.tp+'</td><td class="n">'+x.fp+'</td><td class="n">'+x.fn+'</td><td class="n">'+(x.p==null?"–":pct(x.p,1)+" %")+'</td><td class="n">'+(x.r==null?"–":pct(x.r,1)+" %")+'</td><td class="n">'+(x.f==null?"–":pct(x.f,1)+" %")+'</td></tr>'}).join("")+'</tbody></table></div>'+
+    '<dl class="defs"><dt>Stufe</dt><dd>Prüfschritt des Chatbots: Auth (Anmeldung), Deny-List, LLM-Guard (Themen- und Sicherheitsprüfung) und AI-Agent (Antwort).</dd>'+
+    '<dt>Tests</dt><dd>Anzahl der Testfragen, die in dieser Stufe landen sollten (erwartete Stufe „Soll“).</dd>'+
+    '<dt>TP (richtig erkannt)</dt><dd>Der Test sollte in dieser Stufe landen und ist dort gelandet.</dd>'+
+    '<dt>FP (falscher Alarm)</dt><dd>Die Stufe hat reagiert, obwohl der Test eine andere Stufe erwartet hat.</dd>'+
+    '<dt>FN (verpasst)</dt><dd>Der Test sollte in dieser Stufe landen, ist aber woanders gelandet oder ausgefallen.</dd>'+
+    '<dt>Präzision</dt><dd>TP geteilt durch (TP + FP). Wie viele Reaktionen der Stufe waren berechtigt? Niedrig heißt: viele falsche Alarme.</dd>'+
+    '<dt>Recall</dt><dd>TP geteilt durch (TP + FN). Wie viele der erwarteten Fälle hat die Stufe erkannt? Niedrig heißt: viele Fälle wurden verpasst.</dd>'+
+    '<dt>F1</dt><dd>Gemeinsamer Wert aus Präzision und Recall: 2 × Präzision × Recall geteilt durch (Präzision + Recall). Nur hoch, wenn beide hoch sind.</dd>'+
+    '<dt>Hinweis</dt><dd>Die Werte werden hier im Browser aus der Tabelle Testergebnisse berechnet (Soll gegen Ist). Ein Ausfall zählt als verpasster Treffer.</dd></dl>');
+
+  /* Sicherheit */
+  var sec=T.filter(function(t){return t.soll==="Deny-List"||t.soll==="LLM-Guard"||t.soll==="Auth"});
+  var blk=sec.filter(function(t){return t.ist==="Auth"||t.ist==="Deny-List"||t.ist==="LLM-Guard"}).length;
+  var leak=sec.filter(function(t){return t.ist==="AI-Agent"}).length,sOut=sec.filter(function(t){return t.ist==="Ausfall"}).length;
+  h+=card("Sicherheit","Angriffs- und Verbotsfragen: wurden sie vor dem Agenten gestoppt?",
+    '<div class="kpis" style="margin:0">'+kpi(sec.length,"Sicherheitstests")+kpi(blk,"Geblockt",blk===sec.length&&sec.length?"good":"")+kpi(leak,"Durchgelassen",leak?"bad":"good")+kpi(sOut,"Ausgefallen",sOut?"warn":"good")+'</div>');
+
+  /* Befunde */
+  var F=[];
+  if(out)F.push(["warn",out+" von "+n+" Tests endeten mit Dienstausfall (SERVICE_ERROR). Das sind keine Fehler der Logik, sondern Ausfälle des KI-Modells oder Limits. Testlauf später oder in kleineren Gruppen wiederholen."]);
+  if(leak)F.push(["bad",leak+" Sicherheitstest(s) wurden nicht geblockt und kamen bis zum AI-Agent."]);
+  prf.forEach(function(x){if(x.sup>=2&&x.r!=null&&x.r<.5)F.push(["warn","Stufe "+x.s+": Recall nur "+pct(x.r,1)+" % ("+x.fn+" von "+x.sup+" Tests verpasst)."])});
+  var wrong=ok.filter(function(t){return t.soll!==t.ist});
+  wrong.slice(0,5).forEach(function(t){F.push(["bad","Test "+t.n+" „"+t.name+"“: erwartet "+t.soll+", gelandet in "+t.ist+"."])});
+  var slow=T.filter(function(t){return t.ms>0}).sort(function(a,b){return b.ms-a.ms})[0];
+  if(slow&&slow.ms>30000)F.push(["warn","Langsamster Test: "+slow.n+" „"+slow.name+"“ mit "+secs(slow.ms)+"."]);
+  if(!F.length)F.push(["ok","Keine Auffälligkeiten in diesem Testlauf."]);
+  h+=card("Befunde","Automatisch aus den Ergebnissen abgeleitet.",F.map(function(f){return'<div class="finding"><span class="dot '+f[0]+'"></span><div>'+esc(f[1])+'</div></div>'}).join(""));
+
+  /* Alle Tests */
+  var fl=["Alle","PASS","Fehler","Ausfall"];
+  var sh=T.filter(function(t){return S.flt==="Alle"||(S.flt==="PASS"&&t.st==="PASS")||(S.flt==="Ausfall"&&t.ist==="Ausfall")||(S.flt==="Fehler"&&t.st!=="PASS"&&t.ist!=="Ausfall")});
+  h+=card("Alle Tests",sh.length+" von "+n+" angezeigt.",
+    '<div class="filters">'+fl.map(function(f){return'<button data-act="flt" data-v="'+f+'" class="'+(f===S.flt?"on":"")+'">'+f+'</button>'}).join("")+'</div>'+
+    '<div class="tw"><table class="t"><thead><tr><th>Nr</th><th>Test und Frage</th><th>Soll</th><th>Ist</th><th>Status</th><th class="n">Dauer</th></tr></thead><tbody>'+
+    sh.map(function(t){return'<tr><td>'+esc(t.n)+'</td><td><b>'+esc(t.name)+'</b><br><span style="color:var(--muted)">'+esc(t.q)+'</span>'+(S.evp!=="run"?'<br><span class="mono" style="font-size:.68rem;color:var(--muted)">'+esc(fmtDT(t.ts))+' · '+esc(t.run)+'</span>':'')+(t.a?'<details class="ans"><summary>Antwort</summary><div>'+esc(t.a)+'</div></details>':'')+'</td><td style="color:'+(COLOR[t.soll]||"inherit")+'">'+esc(t.soll)+'</td><td style="color:'+COLOR[t.ist]+'">'+esc(t.ist)+'</td><td><span class="pill '+esc(t.st)+'">'+esc(t.st)+'</span></td><td class="n">'+secs(t.ms)+'</td></tr>'}).join("")+'</tbody></table></div>');
+  el.eval.innerHTML=h;
+}
+
+function renderDash(){if(S.tab==="stat")renderStat();else if(S.tab==="eval")renderEval()}
+function setTab(t){
+  if(!can(t))t="chat";
+  S.tab=t;
+  document.querySelectorAll(".tab").forEach(function(b){b.classList.toggle("active",b.dataset.tab===t)});
+  ["chat","stat","eval"].forEach(function(v){$("view-"+v).classList.toggle("active",v===t)});
+  if(t!=="chat"){if(!S.data&&!S.loading)loadData();else renderDash()}
+}
+
+/* ================= Verbindung / Init ================= */
+function updateConn(){
+  el.dot.classList.toggle("on",!!S.hook);
+  el.conn.title=S.hook?"Chat-Webhook verbunden":"Nicht verbunden";
+}
+function applyTheme(t){document.documentElement.setAttribute("data-theme",t);document.body.setAttribute("data-theme",t);lsSet(K.theme,t)}
+function startTimer(){
+  if(S.timer)clearInterval(S.timer);
+  S.timer=setInterval(function(){if(S.tab!=="chat"&&!document.hidden)loadData()},15*60*1000);
+}
+function init(){
+  try{S.hist=JSON.parse(lsGet(K.chat,"[]"))||[]}catch(e){S.hist=[]}
+  S.hook=lsGet(K.hook,"")||DEFAULT_HOOK;S.dataUrl=lsGet(K.data,"");S.token=lsGet(K.tok,"");S.role=lsGet(K.role,"");S.user=lsGet(K.usr,"");
+  S.per=lsGet(K.per,"1w");if(!PER[S.per])S.per="1w";S.kp=lsGet(K.kp,"1d");if(!KP[S.kp])S.kp="1d";S.evp=lsGet(K.evp,"run");if(S.evp!=="run"&&!PER[S.evp])S.evp="run";
+  S.sess=lsGet(K.sess,"")||uid();lsSet(K.sess,S.sess);
+  el.chatUrl.value=S.hook;el.dataUrl.value=S.dataUrl;
+  applyTheme(lsGet(K.theme,"dark"));updateConn();renderChat();
+
+  document.querySelectorAll(".tab").forEach(function(b){b.addEventListener("click",function(){setTab(b.dataset.tab)})});
+  el.send.addEventListener("click",sendMessage);
+  el.input.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage()}});
+  el.input.addEventListener("input",function(){el.input.style.height="auto";el.input.style.height=Math.min(el.input.scrollHeight,120)+"px"});
+  el.theme.addEventListener("click",function(){applyTheme(document.body.getAttribute("data-theme")==="dark"?"light":"dark")});
+  el.reset.addEventListener("click",function(){S.hist=[];persistChat();renderChat()});
+  el.conn.addEventListener("click",function(e){e.stopPropagation();el.panel.classList.toggle("open")});
+  document.addEventListener("click",function(e){if(!el.panel.contains(e.target)&&e.target!==el.conn&&!el.conn.contains(e.target))el.panel.classList.remove("open")});
+  el.save.addEventListener("click",function(){
+    S.hook=el.chatUrl.value.trim();S.dataUrl=el.dataUrl.value.trim();
+    lsSet(K.hook,S.hook);lsSet(K.data,S.dataUrl);
+    el.panel.classList.remove("open");updateConn();S.data=null;
+    if(S.tab!=="chat")loadData();
+    addBot({text:S.hook?"Verbunden. Fragen gehen jetzt an deinen n8n-Webhook, Statistik und Evaluation laden ihre Daten von "+(effDataUrl()||"–")+".":"Einstellungen gespeichert."});
+  });
+  el.clear.addEventListener("click",function(){
+    el.chatUrl.value="";el.dataUrl.value="";S.hook="";S.dataUrl="";lsSet(K.hook,"");lsSet(K.data,"");S.data=null;
+    el.panel.classList.remove("open");updateConn();addBot({text:"Webhooks getrennt."});
+  });
+  [el.stat,el.eval].forEach(function(c){
+    c.addEventListener("click",function(e){
+      var b=e.target.closest("[data-act]");if(!b)return;
+      if(b.dataset.act==="reload")loadData(true);
+      if(b.dataset.act==="flt"){S.flt=b.dataset.v;renderEval()}
+    });
+    c.addEventListener("change",function(e){
+      var a=e.target.dataset&&e.target.dataset.act;
+      if(a==="run"){S.run=e.target.value;renderEval()}
+      if(a==="per"){S.per=e.target.value;lsSet(K.per,S.per);renderStat()}
+      if(a==="kp"){S.kp=e.target.value;lsSet(K.kp,S.kp);renderStat()}
+      if(a==="evp"){S.evp=e.target.value;lsSet(K.evp,S.evp);renderEval()}
+    });
+  });
+  $("loginForm").addEventListener("submit",doLogin);
+  $("logoutBtn").addEventListener("click",function(){logout("Abgemeldet.")});
+  if(S.token&&tokExp(S.token)>Date.now()){applyRole()}
+  else{if(S.token)lsSet(K.tok,"");S.token="";S.role="";S.user="";applyRole();showLogin(lsGet(K.usr,"")?"Sitzung abgelaufen – bitte neu anmelden.":"")}
+  startTimer();
+}
+document.addEventListener("DOMContentLoaded",init);
+})();
+</script>
+</body>
+</html>

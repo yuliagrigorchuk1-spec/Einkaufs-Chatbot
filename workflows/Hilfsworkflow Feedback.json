@@ -1,0 +1,487 @@
+{
+  "name": "Einkaufs-Chatbot Feedback (👍/👎)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "einkauf-feedback",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "f1",
+      "name": "Feedback (POST)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "df1ea488-5d1b-4e00-85ac-e75d2c00a86b"
+    },
+    {
+      "parameters": {
+        "jsCode": "const hd = $json.headers || {};\nreturn [{ json: { authorization: hd.authorization || hd.Authorization || '', roles: 'nutzer,leitung,admin', source: 'Feedback', sessionId: String(($json.body && $json.body.sessionId) || '') } }];"
+      },
+      "id": "f2",
+      "name": "Auth Eingabe",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "8duXKRyTUsmwRdtc",
+          "mode": "list",
+          "cachedResultName": "Einkaufs-Chatbot Auth-Prüfung (Sub-Workflow)"
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "f3",
+      "name": "Auth: Prüfung",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "f4",
+      "name": "Auth ok?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        672,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const b = ($('Feedback (POST)').first().json.body) || {};\nconst fb = String(b.feedback || '').toLowerCase();\nreturn [{ json: { gueltig: fb === 'up' || fb === 'down', Feedback: fb, SessionId: String(b.sessionId || '').slice(0, 80), Kommentar: String(b.comment || '').slice(0, 150), UserId: String($('Auth: Prüfung').first().json.userId || ''), Timestamp: new Date().toISOString() } }];"
+      },
+      "id": "f5",
+      "name": "Eintrag bauen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        -64
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c2",
+              "leftValue": "={{ $json.gueltig }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "f6",
+      "name": "Gültig?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1104,
+        -64
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "jGsiWCzTCSs2tIc5",
+          "mode": "list",
+          "cachedResultName": "Logging Sheet",
+          "cachedResultUrl": "/projects/MCoIe4Weh64boiG7/datatables/jGsiWCzTCSs2tIc5"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{ $json.Timestamp }}",
+            "Source": "Feedback",
+            "Node": "Chat",
+            "Status": "Bewertet",
+            "Feedback": "={{ $json.Feedback }}",
+            "UserId": "={{ $json.UserId }}",
+            "SessionId": "={{ $json.SessionId }}",
+            "InputText": "={{ $json.Kommentar }}",
+            "Response": "",
+            "ErrorMessage": "",
+            "Latency_ms": 0,
+            "ReviewSample": "nein"
+          },
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "f7",
+      "name": "Feedback speichern",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1328,
+        -144
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true }) }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              }
+            ]
+          }
+        }
+      },
+      "id": "f8",
+      "name": "Antwort OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1552,
+        -144
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, message: \"Ungültige Bewertung\" }) }}",
+        "options": {
+          "responseCode": 400,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              }
+            ]
+          }
+        }
+      },
+      "id": "f9",
+      "name": "Antwort 400",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1328,
+        48
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, message: \"Anmeldung erforderlich oder abgelaufen\" }) }}",
+        "options": {
+          "responseCode": 401,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              }
+            ]
+          }
+        }
+      },
+      "id": "f10",
+      "name": "Auth Antwort 401",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        880,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "content": "**1 · Feedback (POST)**\nNimmt 👍/👎 aus dem Chat entgegen: Bewertung, Sitzung und Kurztext der Antwort.",
+        "height": 170,
+        "width": 200,
+        "color": 7
+      },
+      "id": "fs1",
+      "name": "Erklärung Feedback 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -16,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "content": "**2 · Auth Eingabe**\nHolt das Token und legt fest, wer bewerten darf: nutzer, leitung, admin.",
+        "height": 170,
+        "width": 200,
+        "color": 7
+      },
+      "id": "fs2",
+      "name": "Erklärung Feedback 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        224,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "content": "**3 · Auth: Prüfung**\nRuft den Sub-Workflow auf. Ohne gültiges Token gibt es 401 und eine Logzeile.",
+        "height": 170,
+        "width": 200,
+        "color": 7
+      },
+      "id": "fs3",
+      "name": "Erklärung Feedback 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        432,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "content": "**4 · Auth ok?**\nJa: weiter. Nein: Antwort 401.",
+        "height": 170,
+        "width": 200,
+        "color": 7
+      },
+      "id": "fs4",
+      "name": "Erklärung Feedback 4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        656,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "content": "**5 · Eintrag bauen**\nPrüft, ob die Bewertung „up“ oder „down“ ist, und baut die Zeile für das Logging Sheet.",
+        "height": 140,
+        "width": 200,
+        "color": 7
+      },
+      "id": "fs5",
+      "name": "Erklärung Feedback 5",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        832,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "**6 · Gültig?**\nNur „up“ oder „down“ wird gespeichert, sonst Antwort 400.",
+        "height": 130,
+        "width": 200,
+        "color": 7
+      },
+      "id": "fs6",
+      "name": "Erklärung Feedback 6",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1072,
+        -224
+      ]
+    },
+    {
+      "parameters": {
+        "content": "**7 · Feedback speichern**\nSchreibt eine Zeile ins Logging Sheet: Quelle „Feedback“, Spalte Feedback, Benutzer und Sitzung.",
+        "height": 150,
+        "width": 200,
+        "color": 7
+      },
+      "id": "fs7",
+      "name": "Erklärung Feedback 7",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1312,
+        -304
+      ]
+    },
+    {
+      "parameters": {
+        "content": "**8 · Antwort OK**\nSendet {ok: true} an den Chat.",
+        "height": 130,
+        "width": 200,
+        "color": 7
+      },
+      "id": "fs8",
+      "name": "Erklärung Feedback 8",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1536,
+        -304
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Feedback (POST)": {
+      "main": [
+        [
+          {
+            "node": "Auth Eingabe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auth Eingabe": {
+      "main": [
+        [
+          {
+            "node": "Auth: Prüfung",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auth: Prüfung": {
+      "main": [
+        [
+          {
+            "node": "Auth ok?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auth ok?": {
+      "main": [
+        [
+          {
+            "node": "Eintrag bauen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Auth Antwort 401",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Eintrag bauen": {
+      "main": [
+        [
+          {
+            "node": "Gültig?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gültig?": {
+      "main": [
+        [
+          {
+            "node": "Feedback speichern",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Antwort 400",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Feedback speichern": {
+      "main": [
+        [
+          {
+            "node": "Antwort OK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "5fb09f34-85d7-419e-844c-5f8c420864f9",
+  "meta": {
+    "instanceId": "83fc5fe47ffe6f07c78888dafe1998e205fb038f05edd7bdfb8c48ed90e4dcdb"
+  },
+  "nodeGroups": [],
+  "id": "mfilOn8sc21TNE9C",
+  "tags": []
+}
