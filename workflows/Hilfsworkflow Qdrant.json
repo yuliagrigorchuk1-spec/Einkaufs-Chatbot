@@ -1,0 +1,476 @@
+{
+  "name": "Qdrant",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Test",
+        "formDescription": "Datensatz reinladen",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Datei",
+              "fieldType": "file"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        -544,
+        32
+      ],
+      "id": "9aa60bfa-480c-4713-8e51-2572e90d338c",
+      "name": "On form submission",
+      "webhookId": "4fdd77f3-7a4e-4bdb-88fc-66a593223e91"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "qdrantCollection": {
+          "__rl": true,
+          "value": "product_datasheets",
+          "mode": "list",
+          "cachedResultName": "product_datasheets"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreQdrant",
+      "typeVersion": 1.3,
+      "position": [
+        432,
+        16
+      ],
+      "id": "214c8744-8d47-4765-9e12-567b990e4ab3",
+      "name": "Qdrant Vector Store1",
+      "credentials": {
+        "qdrantApi": {
+          "id": "zpOwVInMtRKOWGZo",
+          "name": "Qdrant account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        480,
+        224
+      ],
+      "id": "31eb30eb-e59d-465c-9416-e7d2f381b0b2",
+      "name": "Embeddings Google Gemini1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "YNLQyDc5KQeZUXbh",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonMode": "expressionData",
+        "jsonData": "={{ $json.text }}",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "source",
+                "value": "={{ $json.filename}}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        592,
+        256
+      ],
+      "id": "5a759003-0844-4359-a902-2c017cffb6b2",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "content": "Download Info in Quadrant",
+        "width": 448
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -480,
+        -144
+      ],
+      "id": "5cff69ff-9a98-4366-958c-024deacff746",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "jsCode": "const out = [];\nfor (const item of $input.all()) {\n  for (const bin of Object.values(item.binary || {})) {\n    out.push({ json: { filename: bin.fileName }, binary: { data: bin } });\n  }\n}\nif (!out.length) throw new Error('Keine Datei erhalten');\nreturn out;"
+      },
+      "id": "4c0ca0ac-1734-4939-86df-ee218da67fb9",
+      "name": "Dateien aufteilen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -352,
+        32
+      ],
+      "notesInFlow": true,
+      "notes": "Teilt die hochgeladenen PDFs in einzelne Items auf (1 Item pro Datei, Binary-Feld \"data\"). So bekommt jedes Datenblatt im Default Data Loader den richtigen Dateinamen als metadata.source."
+    },
+    {
+      "parameters": {
+        "content": "### Dateien aufteilen\nTeilt die hochgeladenen PDFs in **einzelne Items** auf (1 Item pro Datei).\nSo bekommt jedes Datenblatt im Default Data Loader den richtigen **Dateinamen als `metadata.source`**.",
+        "height": 230,
+        "width": 212,
+        "color": 4
+      },
+      "id": "ad81257b-b1a0-4550-9cdf-08e75e3bd917",
+      "name": "Hinweis Dateien aufteilen",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -448,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:6333/collections/product_datasheets/points/delete?wait=true",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ filter: $json.filter }) }}",
+        "options": {}
+      },
+      "id": "38908bac-b266-4cae-b74a-fb0565d0a781",
+      "name": "Datenblätter löschen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -160,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:6333/collections/product_datasheets/points/count",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ exact: true, filter: $('Dateiliste bauen1').item.json.filter }) }}",
+        "options": {}
+      },
+      "id": "90168391-c77d-496e-928b-292475ed0d34",
+      "name": "Verbleibende Punkte prüfen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        112,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Qdrant: Datenblätter löschen\nGenau eine Variante wählen:\n- Auswahl: löscht Punkte mit passendem `metadata.source` (Dateiname).\n- \"Alte Einträge ohne source\": löscht nur Punkte ohne Dateiname.\n- \"Alles löschen\": leert die ganze Collection.\nKeine Auswahl = Fehler, es wird nichts gelöscht.\nDanach `count` prüfen (0 = weg).",
+        "height": 260,
+        "width": 540
+      },
+      "id": "f80c118a-dc16-472b-a76f-0ea2a97359c5",
+      "name": "Hinweis",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -688,
+        416
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "Datenblätter aus Qdrant löschen",
+        "formDescription": "Wähle die Datenblätter, die aus der Collection product_datasheets gelöscht werden sollen (Abgleich über metadata.source = Dateiname). Genau EINE Variante wählen: Auswahl, alte Einträge ohne source oder alles.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Datenblätter",
+              "fieldType": "checkbox",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Pylontech - Force-H3 Hochvolt-Batteriemodul FH10050 5.12kWh - 03.12.2026.pdf"
+                  },
+                  {
+                    "option": "Smappee - EV Wall Business 22kW - 03.12.2026.pdf"
+                  },
+                  {
+                    "option": "a-TroniX - Hybridpower 1ph Hybridwechselrichter - 03.12.2026.pdf"
+                  },
+                  {
+                    "option": "a-TroniX - Hybridpower 3ph Hybridwechselrichter - 03.12.2026.pdf"
+                  },
+                  {
+                    "option": "a-TroniX - AX Plus Hybridwechselrichter 3ph - 03.12.2026.pdf"
+                  },
+                  {
+                    "option": "a-TroniX - Energiespeicher 2.88 kWh - 03.12.2026.pdf"
+                  },
+                  {
+                    "option": "a-TroniX - Storagepower Batterie Modul 2.3 kWh - 03.12.2026.pdf"
+                  },
+                  {
+                    "option": "Midea - Solstice Klimaanlage - 03.12.2026.pdf"
+                  },
+                  {
+                    "option": "Midea - BreezelessE Wandgerät - 03.12.2026.pdf"
+                  },
+                  {
+                    "option": "Midea - Free Match Multisplit Außeneinheiten - 03.12.2026.pdf"
+                  },
+                  {
+                    "option": "Midea - Wallbox Serie V1 - 03.12.2026.pdf"
+                  },
+                  {
+                    "option": "Fox ESS - A Series EV Charger - 03.12.2026.pdf"
+                  },
+                  {
+                    "option": "Sunpro Power - TOPCon 210R Bifacial Solarmodul - 03.12.2026.pdf"
+                  },
+                  {
+                    "option": "Nexa - NEXA 2000 Solarspeicher 800W - 03.12.2026.pdf"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Weitere Dateinamen",
+              "fieldType": "textarea",
+              "placeholder": "Optional: exakte Dateinamen, einer pro Zeile (inkl. .pdf)"
+            },
+            {
+              "fieldLabel": "Alte Einträge ohne source löschen",
+              "fieldType": "checkbox",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "JA - nur Einträge ohne Dateiname (metadata.source) löschen"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Alles löschen",
+              "fieldType": "checkbox",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "JA - ganze Collection leeren (alle Datenblätter)"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f098d982-f32d-4598-a80a-50b55978544f",
+      "name": "Datenblätter auswählen1",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        -672,
+        640
+      ],
+      "webhookId": "9fc90fa9-78a4-4127-9936-7407559f56c6"
+    },
+    {
+      "parameters": {
+        "jsCode": "const f = $input.first().json;\nconst has = (k) => [].concat(f[k] || []).length > 0;\nlet filter;\nif (has('Alles löschen')) {\n  filter = {};\n} else if (has('Alte Einträge ohne source löschen')) {\n  filter = { must: [ { is_empty: { key: 'metadata.source' } } ] };\n} else {\n  const a = f['Datenblätter'] || [];\n  const b = String(f['Weitere Dateinamen'] || '').split('\\n').map(s => s.trim()).filter(Boolean);\n  const dateien = [...new Set([...(Array.isArray(a) ? a : [a]), ...b])];\n  if (!dateien.length) throw new Error('Keine Datei ausgewählt - es wird nichts gelöscht.');\n  filter = { must: [ { key: 'metadata.source', match: { any: dateien } } ] };\n}\nreturn [{ json: { filter } }];"
+      },
+      "id": "48216121-3262-4b32-846e-8f4113050c39",
+      "name": "Dateiliste bauen1",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -416,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "id": "274f7a74-5f5f-4435-a683-62d676857257",
+      "name": "PDF Text extrahieren",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        -176,
+        32
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const out = [];\nconst files = $('Dateien aufteilen').all();\nconst items = $input.all();\nfor (let i = 0; i < items.length; i++) {\n  const raw = String(items[i].json.text || '');\n  const filename = (files[i] && files[i].json.filename) || 'unbekannt.pdf';\n  let t = raw.replace(/\\r\\n?/g, '\\n');\n  t = t.replace(/\\u00a0/g, ' ').replace(/[\\t ]+/g, ' ');\n  // Silbentrennung am Zeilenende zusammenfuehren\n  t = t.replace(/([a-zäöüß])-\\n([a-zäöüß])/g, '$1$2');\n  let lines = t.split('\\n').map((l) => l.trim());\n  // Seitenzahlen allein in einer Zeile entfernen\n  lines = lines.filter((l) => !/^(seite|page)?\\s*\\d{1,3}\\s*(\\/|von|of)?\\s*\\d{0,3}$/i.test(l) || l === '');\n  // Kopf- und Fusszeilen: lange Zeilen, die mindestens 3 mal vorkommen\n  const count = {};\n  lines.forEach((l) => { if (l) count[l] = (count[l] || 0) + 1; });\nconst seen = {}; lines = lines.filter((l) => { if (!(l.length >= 8 && l.length <= 80 && count[l] >= 3)) return true; if (seen[l]) return false; seen[l] = true; return true; });\n  t = lines.join('\\n').replace(/\\n{3,}/g, '\\n\\n').trim();\n  out.push({ json: { filename, text: t, rohText: raw, zeichenVorher: raw.length, zeichenNachher: t.length } });\n}\nreturn out;"
+      },
+      "id": "0b1655ec-2a82-4eb8-bf4a-1a08e860d12e",
+      "name": "Text bereinigen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        96,
+        32
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## PDF Text extrahieren\n\nLiest den **Text aus der PDF-Datei** aus. Eine PDF ist nur ein Bild-/Layoutformat – das Sprachmodell und Qdrant können sie nicht direkt lesen.\nErst dieser Schritt macht aus dem Datenblatt **reinen Text** (Feld `text`), der danach bereinigt und eingebettet werden kann.",
+        "height": 264,
+        "width": 220,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        160
+      ],
+      "id": "bd468e85-cd1d-41df-8d75-e439044bc502",
+      "name": "Notiz PDF lesen"
+    },
+    {
+      "parameters": {
+        "content": "## Text bereinigen\n\nRäumt den **Rohtext** aus dem PDF auf, bevor er in Qdrant gespeichert wird:\n- Zeilenumbrüche und Leerzeichen vereinheitlichen\n- Silbentrennung am Zeilenende zusammenführen\n- allein stehende Seitenzahlen entfernen\n- Kopf-/Fußzeilen, die sich oft wiederholen, nur **einmal** behalten\n\nErgebnis: sauberer Text `text` (+ `rohText` zum Vergleich). Weniger Rauschen = bessere Treffer bei der Suche.",
+        "height": 316,
+        "width": 404,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -16,
+        160
+      ],
+      "id": "fd0b9d15-2319-4bbb-adc4-70153fde48ad",
+      "name": "Notiz Text bereinigen"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Dateien aufteilen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Qdrant Vector Store1",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Qdrant Vector Store1",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dateien aufteilen": {
+      "main": [
+        [
+          {
+            "node": "PDF Text extrahieren",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Datenblätter löschen": {
+      "main": [
+        [
+          {
+            "node": "Verbleibende Punkte prüfen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Datenblätter auswählen1": {
+      "main": [
+        [
+          {
+            "node": "Dateiliste bauen1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dateiliste bauen1": {
+      "main": [
+        [
+          {
+            "node": "Datenblätter löschen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PDF Text extrahieren": {
+      "main": [
+        [
+          {
+            "node": "Text bereinigen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text bereinigen": {
+      "main": [
+        [
+          {
+            "node": "Qdrant Vector Store1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "71c2083a-6558-44ba-81a5-f8c4d0abbafc",
+  "meta": {
+    "instanceId": "83fc5fe47ffe6f07c78888dafe1998e205fb038f05edd7bdfb8c48ed90e4dcdb"
+  },
+  "nodeGroups": [],
+  "id": "C4vsU14TTwFxXibe",
+  "tags": []
+}

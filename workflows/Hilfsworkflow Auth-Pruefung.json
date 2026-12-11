@@ -1,0 +1,567 @@
+{
+  "name": "Einkaufs-Chatbot Auth-Prüfung (Sub-Workflow)",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "a1",
+      "name": "Start",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = String($json.authorization || '');\nconst token = raw.replace(/^Bearer\\s+/i, '').trim();\nconst roles = String($json.roles || '').split(',').map(s => s.trim()).filter(Boolean);\nreturn [{ json: { token: token || 'kein-token', hasToken: !!token, roles, source: String($json.source || 'Chat'), sessionId: String($json.sessionId || ''), t0: Date.now() } }];"
+      },
+      "id": "a2",
+      "name": "Token lesen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "verify",
+        "token": "={{ $json.token }}",
+        "options": {}
+      },
+      "id": "a3",
+      "name": "Token prüfen",
+      "type": "n8n-nodes-base.jwt",
+      "typeVersion": 1,
+      "position": [
+        448,
+        0
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "jwtAuth": {
+          "id": "a7T7aD5qQGtW6qZ7",
+          "name": "JWT Einkaufs-Chat (Test)"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "0uYwgtuqCrAY0Xp5",
+          "mode": "list",
+          "cachedResultName": "Benutzer Einkauf MCP chat bot",
+          "cachedResultUrl": "/projects/MCoIe4Weh64boiG7/datatables/0uYwgtuqCrAY0Xp5"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "username",
+              "keyValue": "={{ ($json.payload && $json.payload.sub) || '-' }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "id": "a4",
+      "name": "Benutzer holen",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        672,
+        0
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const a = $('Token lesen').first().json;\nconst v = $('Token prüfen').first().json || {};\nconst u = $input.first().json || {};\nconst claims = v.payload || v;\nconst err = String(v.error && (v.error.message || v.error) || '');\nlet ok = false, reason = '';\nif (!a.hasToken) reason = 'Kein Token';\nelse if (err || !claims.sub) reason = /expired/i.test(err) ? 'Token abgelaufen' : 'Token ungültig oder manipuliert';\nelse if (!u.username) reason = 'Benutzer existiert nicht mehr';\nelse if (u.aktiv === false || u.aktiv === 'false') reason = 'Konto deaktiviert';\nelse if ((Number(u.token_version) || 1) !== (Number(claims.tv) || 1)) reason = 'Token widerrufen';\nelse if (!a.roles.includes(u.role)) reason = 'Rolle ' + u.role + ' nicht berechtigt für ' + a.source;\nelse ok = true;\nreturn [{ json: { ok, reason, userId: claims.sub || '-', role: u.role || claims.role || '', source: a.source, sessionId: a.sessionId || '', latency: Date.now() - a.t0, ts: new Date().toISOString() } }];"
+      },
+      "id": "a5",
+      "name": "Entscheiden",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a6",
+      "name": "Erlaubt?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1104,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "jGsiWCzTCSs2tIc5",
+          "mode": "list",
+          "cachedResultName": "Logging Sheet",
+          "cachedResultUrl": "/projects/MCoIe4Weh64boiG7/datatables/jGsiWCzTCSs2tIc5"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{ $json.ts }}",
+            "Source": "Auth",
+            "Node": "={{ $json.source }}",
+            "Status": "Abgewiesen",
+            "ErrorMessage": "={{ $json.reason }}",
+            "UserId": "={{ $json.userId }}",
+            "InputText": "Zugriff",
+            "Response": "401",
+            "Latency_ms": "={{ $json.latency }}",
+            "ReviewSample": "nein",
+            "SessionId": "={{ $json.sessionId }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Source",
+              "displayName": "Source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "InputText",
+              "displayName": "InputText",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Response",
+              "displayName": "Response",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Latency_ms",
+              "displayName": "Latency_ms",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "SessionId",
+              "displayName": "SessionId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Node",
+              "displayName": "Node",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "ErrorMessage",
+              "displayName": "ErrorMessage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "UserId",
+              "displayName": "UserId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "ReviewSample",
+              "displayName": "ReviewSample",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "QualityAccuracy",
+              "displayName": "QualityAccuracy",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "QualitySafeFailure",
+              "displayName": "QualitySafeFailure",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "QualityVerdict",
+              "displayName": "QualityVerdict",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "QualityNotes",
+              "displayName": "QualityNotes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Feedback",
+              "displayName": "Feedback",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "a7",
+      "name": "Fehler loggen",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1328,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: $('Entscheiden').first().json }];"
+      },
+      "id": "a8",
+      "name": "Ergebnis Fehler",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1552,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "content": "**1 · Start**\nWird von den Workflows Chat und Dashboard aufgerufen. Bekommt das Token (Header Authorization), die erlaubten Rollen und den Bereich (Chat oder Statistik).",
+        "height": 366,
+        "width": 200,
+        "color": 7
+      },
+      "id": "sn-sub-1",
+      "name": "Erklärung 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -16,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "**2 · Token lesen**\nSchneidet „Bearer “ ab und liest das Token. Aus den erlaubten Rollen wird eine Liste. Ohne Token wird später „Kein Token“ gemeldet.",
+        "height": 302,
+        "width": 200,
+        "color": 7
+      },
+      "id": "sn-sub-2",
+      "name": "Erklärung 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        224,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "content": "**3 · Token prüfen**\nPrüft Signatur und Ablaufdatum des Tokens (JWT). Gefälscht oder abgelaufen: Fehler, aber der Ablauf geht weiter und der Grund wird später geloggt.",
+        "height": 302,
+        "width": 200,
+        "color": 7
+      },
+      "id": "sn-sub-3",
+      "name": "Erklärung 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        432,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "content": "**4 · Benutzer holen**\nSucht das Konto aus dem Token in der Tabelle Benutzer. Liefert Rolle, aktiv und token_version.",
+        "height": 270,
+        "width": 200,
+        "color": 7
+      },
+      "id": "sn-sub-4",
+      "name": "Erklärung 4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        656,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "content": "**5 · Entscheiden**\nPrüft der Reihe nach: Token da, gültig, Konto existiert und ist aktiv, Token-Version stimmt, Rolle erlaubt. Ergebnis: ok ja oder nein, mit Grund.",
+        "height": 254,
+        "width": 200,
+        "color": 7
+      },
+      "id": "sn-sub-5",
+      "name": "Erklärung 5",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        880,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "content": "**6 · Erlaubt?**\nJa (true): Ergebnis geht direkt zurück an den aufrufenden Workflow. Nein (false): Fehler wird geloggt.",
+        "height": 266,
+        "width": 200,
+        "color": 7
+      },
+      "id": "sn-sub-6",
+      "name": "Erklärung 6",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1104,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "content": "**7 · Fehler loggen**\nSchreibt eine Zeile ins Logging Sheet: Quelle „Auth“, Status „Abgewiesen“, Bereich, Konto und Grund.",
+        "height": 202,
+        "width": 200,
+        "color": 3
+      },
+      "id": "sn-sub-7",
+      "name": "Erklärung 7",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1312,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "content": "**8 · Ergebnis Fehler**\nGibt das Ergebnis aus „Entscheiden“ an den aufrufenden Workflow zurück. Der zeigt dem Nutzer nur 401.",
+        "height": 202,
+        "width": 200,
+        "color": 3
+      },
+      "id": "sn-sub-8",
+      "name": "Erklärung 8",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1536,
+        256
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Token lesen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Token lesen": {
+      "main": [
+        [
+          {
+            "node": "Token prüfen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Token prüfen": {
+      "main": [
+        [
+          {
+            "node": "Benutzer holen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Benutzer holen": {
+      "main": [
+        [
+          {
+            "node": "Entscheiden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Entscheiden": {
+      "main": [
+        [
+          {
+            "node": "Erlaubt?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Erlaubt?": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Fehler loggen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fehler loggen": {
+      "main": [
+        [
+          {
+            "node": "Ergebnis Fehler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "5cf52a9e-91ee-4303-a8fb-b2fdad7874c1",
+  "meta": {
+    "instanceId": "83fc5fe47ffe6f07c78888dafe1998e205fb038f05edd7bdfb8c48ed90e4dcdb"
+  },
+  "nodeGroups": [],
+  "id": "8duXKRyTUsmwRdtc",
+  "tags": []
+}

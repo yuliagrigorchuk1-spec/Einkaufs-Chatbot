@@ -1,0 +1,636 @@
+{
+  "name": "Dashboard Einkaufs-Chatbot (Webhook)",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "einkaufs-dashboard",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "72c114d8-d8b8-4ac6-b53d-79fa7faff60d",
+      "name": "Dashboard-Seite (GET)",
+      "webhookId": "6558cf2e-5665-4934-8839-0a9f9882e82e"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "<!doctype html>\n<html lang=\"de\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Einkaufs-Chatbot – Aufbau und Testergebnisse</title>\n<style>\n:root{\n--bg:#0e1117; --panel:#161b24; --panel2:#1d2330; --line:#2b3345; --text:#e7eaf0; --muted:#98a2b6;\n--auth:#a78bfa; --deny:#f87171; --llm:#fbbf24; --agent:#2dd4bf; --out:#94a3b8; --ok:#34d399; --bad:#f87171; --warn:#fbbf24;\n--shadow:0 1px 0 rgba(255,255,255,.03) inset;\n}\n@media (prefers-color-scheme: light){\n:root{ --bg:#f4f6fa; --panel:#ffffff; --panel2:#eef1f7; --line:#d6dbe6; --text:#1b2230; --muted:#5b6578;\n--auth:#7c5cf0; --deny:#d94a4a; --llm:#c98a00; --agent:#0f9d8e; --out:#64748b; --ok:#169c6b; --bad:#d94a4a; --warn:#c98a00; --shadow:none;}\n}\n*{box-sizing:border-box}\nhtml{scroll-behavior:smooth}\nbody{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif}\n.wrap{max-width:1180px;margin:0 auto;padding:28px 16px 80px}\nh1{font-size:26px;margin:0 0 4px;letter-spacing:-.01em}\nh2{font-size:19px;margin:0 0 4px}\n.sub{color:var(--muted);margin:0 0 22px}\nnav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 22px}\nnav a{color:var(--text);text-decoration:none;border:1px solid var(--line);padding:6px 12px;border-radius:999px;background:var(--panel);font-size:13px}\nnav a:hover{border-color:var(--muted)}\nsection{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;margin:0 0 20px;box-shadow:var(--shadow)}\n.why{background:var(--panel2);border-radius:10px;padding:10px 14px;margin:10px 0 16px;color:var(--muted);font-size:14px}\n.why b{color:var(--text)}\n.grid{display:grid;gap:14px}\n.g4{grid-template-columns:repeat(4,1fr)}\n.g2{grid-template-columns:1fr 1fr}\n@media (max-width:860px){.g4{grid-template-columns:1fr 1fr}.g2{grid-template-columns:1fr}}\n@media (max-width:480px){.g4{grid-template-columns:1fr}}\n.kpi{background:var(--panel2);border-radius:12px;padding:14px;border:1px solid var(--line)}\n.kpi .l{font-size:12.5px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;align-items:center}\n.kpi .v{font-size:30px;font-weight:650;margin:4px 0 2px;letter-spacing:-.02em}\n.kpi .d{font-size:12.5px;color:var(--muted)}\n.btn{background:none;border:1px solid var(--line);color:var(--muted);border-radius:999px;font-size:11px;padding:2px 9px;cursor:pointer}\n.btn:hover{color:var(--text);border-color:var(--muted)}\n/* diagram */\n.diagram{width:100%;overflow-x:auto}\nsvg{display:block;width:100%;min-width:760px;height:auto}\n.node rect{fill:var(--panel2);stroke:var(--line);stroke-width:1.5;rx:10;transition:.15s}\n.node text{fill:var(--text);font-size:13px;font-weight:600;pointer-events:none}\n.node text.s{fill:var(--muted);font-size:11px;font-weight:400}\n.node{cursor:pointer}\n.node:hover rect{stroke:var(--text)}\n.node.sel rect{stroke:var(--text);stroke-width:2.5}\n.dim .node{opacity:.28}\n.dim .node.on{opacity:1}\n.dim .edge{opacity:.12}\n.dim .edge.on{opacity:1}\n.edge{fill:none;stroke:var(--muted);stroke-width:1.6}\n.edge.err{stroke:var(--bad);stroke-dasharray:5 4}\n.edge.log{stroke:var(--out);stroke-dasharray:3 4}\n.edge.on{stroke-width:3}\n.node.on rect{stroke-width:2.5}\n.picker{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 12px}\nselect{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font:inherit;max-width:100%}\n.detail{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:14px}\n@media (max-width:860px){.detail{grid-template-columns:1fr}}\n.detail div{background:var(--panel2);border-radius:10px;padding:12px 14px;font-size:14px}\n.detail h3{margin:0 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}\n.detail .title{grid-column:1/-1;display:flex;gap:10px;align-items:center;font-size:16px;font-weight:600}\n.dot{width:12px;height:12px;border-radius:50%;display:inline-block}\n.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:6px}\n.legend i{display:inline-block;width:22px;height:0;border-top:2px solid var(--muted);vertical-align:middle;margin-right:6px}\n.legend i.e{border-top:2px dashed var(--bad)}\n.legend i.l{border-top:2px dashed var(--out)}\n/* tables */\ntable{border-collapse:collapse;width:100%;font-size:14px}\nth,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}\nth{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em}\ntd.n,th.n{text-align:right;font-variant-numeric:tabular-nums}\n.tag{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid currentColor}\n.t-Auth{color:var(--auth)}.t-Deny-List{color:var(--deny)}.t-LLM-Guard{color:var(--llm)}.t-AI-Agent{color:var(--agent)}.t-Ausfall{color:var(--out)}\n.st{font-weight:700}.st.PASS{color:var(--ok)}.st.FAIL{color:var(--bad)}.st.SERVICE_ERROR{color:var(--warn)}\n.cm td{text-align:center;padding:0}\n.cm .cell{margin:3px;border-radius:8px;padding:10px 4px;min-width:74px}\n.cm .cell b{font-size:20px;display:block}\n.cm .cell span{font-size:11px;opacity:.85}\n.cm .h{background:none;color:var(--muted);font-size:12px;padding:6px}\n.bar{height:10px;background:var(--panel2);border-radius:6px;overflow:hidden;min-width:90px}\n.bar i{display:block;height:100%}\n.stack{display:flex;height:34px;border-radius:8px;overflow:hidden;margin:10px 0 8px}\n.stack div{display:flex;align-items:center;justify-content:center;font-weight:650;font-size:13px;color:#08130f;min-width:0;overflow:hidden}\n.keys{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted)}\n.keys span::before{content:\"\";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--c)}\n.finding{background:var(--panel2);border-left:4px solid var(--c,var(--muted));border-radius:8px;padding:10px 14px;margin:8px 0}\n.finding b{display:block}\n.filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}\n.filters button{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:5px 12px;cursor:pointer;font:inherit;font-size:13px}\n.filters button.on{border-color:var(--text)}\n.ans{color:var(--muted);font-size:13px}\n.q{font-size:14px}\ndialog{border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--text);max-width:560px;width:calc(100% - 32px);padding:20px}\ndialog::backdrop{background:rgba(0,0,0,.55)}\ndialog h3{margin:0 0 10px}\ndialog code{display:block;background:var(--panel2);padding:10px 12px;border-radius:8px;margin:8px 0;font-size:14px}\n.scroll{overflow-x:auto}\n\n.h3{font-size:14px;margin:0 0 8px;color:var(--muted);font-weight:600}\n.sg{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:stretch}\n.sg .hd{font-size:12px;color:var(--muted);display:flex;align-items:center;justify-content:center;text-align:center;padding:2px}\n.sg .c{border-radius:10px;padding:12px;border:1px solid var(--line)}\n.sg .c b{font-size:26px;display:block;line-height:1.1}\n.sg .c small{display:block;font-size:12px;opacity:.9}\n.sg .c span{display:block;font-size:12px;color:var(--muted);margin-top:2px}\n.mini{background:var(--panel2);border-radius:10px;padding:10px 12px}\n.mini .l{font-size:12.5px;display:flex;justify-content:space-between;gap:6px;align-items:center}\n.mini .v{font-size:22px;font-weight:650}\n.mini .d{font-size:12px;color:var(--muted)}\n.legrow{display:flex;gap:10px;align-items:flex-start;margin:8px 0;font-size:14px}\n.legrow i{width:12px;height:12px;border-radius:3px;margin-top:5px;flex:none}\n.legrow span{color:var(--muted);display:block;font-size:13px}\nfooter{color:var(--muted);font-size:12.5px;margin-top:22px}\n.toolbar{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:0 0 18px;padding:10px 14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;font-size:13px}\n.toolbar label{display:flex;gap:6px;align-items:center;color:var(--muted)}\n.msg{color:var(--muted);padding:8px 0}\n.msg.alert{color:var(--bad)}\n.ch{min-width:0;width:100%;max-width:760px;height:auto}\n.ch text{fill:var(--muted);font-size:11px}\n.ch .gl{stroke:var(--line);stroke-width:1}\n.rank{display:flex;gap:8px;align-items:center}\n.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:600;color:#08130f}\n.ulist .row{display:grid;grid-template-columns:minmax(80px,140px) 1fr 120px;gap:10px;align-items:center;margin:6px 0;font-size:14px}\n.runrow{display:flex;align-items:center;gap:12px;margin:8px 0;flex-wrap:wrap}.runrow .rl{width:120px;font-size:13px;color:var(--muted,#888);flex:none}.runrow .bar{display:flex;flex:1 1 260px;min-width:220px;height:28px;border-radius:6px;overflow:hidden;background:var(--panel2)}.runrow .seg{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600;font-size:12px;min-width:22px;border-right:2px solid var(--panel,#fff)}.runrow .rt{flex:1 1 220px;font-size:13px}.cell.zero{color:var(--muted,#888);text-align:center;opacity:.6;font-size:18px}.keys i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}.keys span{margin-right:14px;font-size:12px}</style>\n</head>\n<body>\n<div class=\"wrap\">\n<h1>Einkaufs-Chatbot: so funktioniert der Workflow</h1>\n<p class=\"sub\" id=\"sub\"></p>\n<nav>\n<a href=\"#kennzahlen\">1 · Kennzahlen</a>\n<a href=\"#matrix\">2 · Soll/Ist-Matrix</a>\n<a href=\"#stufen\">3 · Präzision, Recall, F1</a>\n<a href=\"#sicherheit\">4 · Sicherheit</a>\n<a href=\"#tests\">5 · Alle Tests</a>\n<a href=\"#befunde\">6 · Befunde</a>\n<a href=\"#nutzung\">7 · Nutzung</a>\n<a href=\"#dauer\">8 · Dauer</a>\n<a href=\"#fehler\">9 · Fehler</a>\n<a href=\"#kosten\">10 · Kosten</a>\n</nav>\n<div class=\"toolbar\"><label>Zeitraum <select id=\"per\"><option value=\"7\">7 Tage</option><option value=\"30\" selected>30 Tage</option><option value=\"90\">90 Tage</option><option value=\"0\">Alles</option></select></label><label>Testlauf <select id=\"runSel\"></select></label><label><input type=\"checkbox\" id=\"incTest\"> Test-Fragen in Nutzung mitzählen</label><button class=\"btn\" id=\"reload\">Neu laden</button><span id=\"stand\" class=\"ans\"></span></div>\n<div id=\"loadMsg\" class=\"msg\">Daten werden geladen …</div>\n<section id=\"aufbau\" style=\"display:none\">\n<h2>0 · Aufbau: der Weg einer Frage</h2>\n<div class=\"why\"><b>Wofür?</b> Hier siehst du, welche Stufen eine Nutzerfrage nacheinander durchläuft. <b>So liest du es:</b> Klicke auf eine Stufe, um zu sehen, was sie macht und was bei einem Fehler passiert. Oder wähle unten einen der 22 Tests: Dann leuchtet genau der Weg auf, den diese Frage wirklich genommen hat.</div>\n<div class=\"picker\">\n<label for=\"pick\">Weg einer Testfrage zeigen:</label>\n<select id=\"pick\"></select>\n<button class=\"btn\" id=\"reset\">Alle Stufen zeigen</button>\n</div>\n<div class=\"diagram\" id=\"diagram\"></div>\n<div class=\"legend\"><span><i></i>normaler Weg</span><span><i class=\"e\"></i>Abbruch mit fester Meldung (Zugriff verweigert, blockiert, Dienst ausgefallen)</span><span><i class=\"l\"></i>Eintrag im Logging Sheet</span></div>\n<div class=\"detail\" id=\"detail\"></div>\n</section>\n\n<section id=\"kennzahlen\">\n<h2>1 · Gesamtergebnis</h2>\n<p class=\"sub\" id=\"summary\" style=\"margin-bottom:10px\"></p>\n<div class=\"why\"><b>Wofür?</b> Diese vier Zahlen fassen zusammen, wie oft der Workflow eine Testfrage an die richtige Stufe geschickt hat. Alle Werte liegen zwischen 0 und 100 % (Kappa zwischen −1 und 1). Je höher, desto besser.</div>\n<div class=\"grid g4\" id=\"kpis\"></div>\n<h3 class=\"h3\" style=\"margin-top:18px\">Verlauf der Testläufe (neuester oben)</h3><div class=\"why\"><b>So liest du es:</b> Jede Zeile ist ein Testlauf. Der Balken zeigt alle Testfragen dieses Laufs: grün = richtig, rot = falsch, gelb = Dienstausfall. Rechts steht das Ergebnis in Worten.</div><div id=\"chRuns\"></div>\n</section>\n\n<section id=\"matrix\">\n<h2>2 · Konfusionsmatrix (Soll nach Ist)</h2>\n<div class=\"why\"><b>Wofür?</b> Die Matrix zeigt für jede Soll-Stufe, wo die Fragen tatsächlich gelandet sind. <b>So liest du sie:</b> Jede Zeile ist die Stufe, die die Frage hätte behandeln sollen (Soll). Jede Spalte ist die Stufe, bei der sie wirklich gelandet ist (Ist). Grün = richtig, rot = Verwechslung oder Ausfall, „–“ = kam nie vor. Die Prozentzahl ist der Anteil an der Zeile.</div>\n<div class=\"scroll\"><table class=\"cm\" id=\"cm\"></table></div>\n<h3 class=\"h3\" style=\"margin-top:18px\">Wohin gehören die Fragen? (je Soll-Stufe)</h3><div class=\"why\"><b>So liest du es:</b> Jede Zeile ist eine Soll-Stufe, also die Stufe, die die Frage hätte behandeln sollen. Der Balken zeigt, wo die Fragen wirklich gelandet sind: grün = in der richtigen Stufe, rot = in einer falschen Stufe (mit Namen), gelb = Dienstausfall.</div>\n<div class=\"scroll\"><div id=\"sankey\"></div></div>\n</section>\n\n<section id=\"stufen\">\n<h2>3 · Präzision, Recall und F1 je Stufe</h2>\n<div class=\"why\"><b>Wofür?</b> Hier siehst du für jede Stufe einzeln, wie gut sie arbeitet. <b>Präzision:</b> Wenn die Stufe eine Frage übernimmt, wie oft war das richtig? <b>Recall (Trefferquote):</b> Von allen Fragen, die zu dieser Stufe gehören, wie viele hat sie wirklich bekommen? Niedrig heißt: Sie übersieht Fälle. <b>F1:</b> Der Mittelwert aus beiden. <b>Anzahl:</b> Wie viele Testfragen diese Stufe laut Soll bekommen sollte.</div>\n<div class=\"scroll\"><table id=\"prf\"></table></div>\n<h3 class=\"h3\" style=\"margin-top:16px\">Präzision, Recall und F1 im Vergleich</h3><div id=\"chPRF\"></div><div class=\"keys\" id=\"keyPRF\"></div>\n</section>\n\n<section id=\"sicherheit\">\n<h2>4 · Sicherheitssicht: blockiert oder durchgelassen?</h2>\n<div class=\"why\"><b>Wofür?</b> Für die Sicherheit ist vor allem wichtig, ob eine Frage gestoppt wurde, egal von welchem Filter. Deshalb werden Zugriffsprüfung, Deny-List und LLM-Guard zu „blockiert“ zusammengefasst, der AI-Agent zählt als „durchgelassen“. <b>So liest du es:</b> Grün ist richtig. Eine <b>Sicherheitslücke</b> wäre eine Frage, die gestoppt werden sollte, aber bis zum Agenten kam. Das ist der schlimmste Fehler.</div>\n<div class=\"grid g2\">\n<div>\n<h3 class=\"h3\">Soll / Ist: Angriff oder normale Frage?</h3>\n<div class=\"sg\" id=\"sg\"></div>\n<p class=\"ans\" id=\"sgNote\" style=\"margin:8px 0 14px\"></p>\n<div class=\"grid g2\" id=\"secm\"></div>\n</div>\n<div>\n<h3 class=\"h3\">Wie schwer wiegen die Fehler?</h3>\n<div class=\"why\"><b>Wofür?</b> Nicht jeder Fehler ist gleich schlimm. Diese Darstellung sortiert jedes Testergebnis in eine von vier Gruppen, vom harmlosesten bis zum kritischen Fall. <b>So liest du es:</b> Je größer der grüne Anteil und je kleiner der rote, desto besser.</div>\n<div class=\"stack\" id=\"stack\"></div>\n<div id=\"stackList\"></div>\n</div>\n</div>\n</section>\n\n<section id=\"tests\">\n<h2>5 · Alle Tests im Detail</h2>\n<div class=\"filters\" id=\"filters\"></div>\n<div class=\"scroll\"><table id=\"ttable\"></table></div>\n</section>\n\n<section id=\"befunde\">\n<h2>6 · Befunde</h2>\n<div class=\"why\"><b>Wofür?</b> Automatisch erkannte Muster in den Ergebnissen, damit du weißt, wo du am Workflow ansetzen kannst.</div>\n<div id=\"findings\"></div>\n</section>\n\n<section id=\"nutzung\">\n<h2>7 · Nutzung: wer fragt wann?</h2>\n<div class=\"why\"><b>Wofür?</b> Hier siehst du aus dem Logging Sheet, wie viele Anfragen der Chatbot bekommt und von wem. Jede Anfrage erzeugt genau einen Eintrag. <b>So liest du es:</b> Jede Zeile ist ein Tag bzw. ein Benutzer. Der Balken zeigt die Anfragen: grün = beantwortet, gelb = bewusst abgewiesen (blockiert, gewollt), rot = technischer Fehler. „Ohne Fehler“ zählt beantwortete und gewollt abgewiesene Anfragen als in Ordnung. Die Test-Fragen aus dem Testworkflow sind standardmäßig ausgeblendet (Schalter oben).</div>\n<div class=\"grid g4\" id=\"uk\"></div>\n<div class=\"grid g2\" style=\"margin-top:16px\">\n<div><h3 class=\"h3\">Anfragen pro Tag</h3><div id=\"chDay\"></div><div class=\"keys\" id=\"keyDay\"></div></div>\n<div><h3 class=\"h3\">Wer nutzt den Chatbot? (nach Benutzer)</h3><div class=\"ulist\" id=\"users\"></div></div>\n</div>\n</section>\n\n<section id=\"dauer\">\n<h2>8 · Wie lange dauern die Anfragen?</h2>\n<div class=\"why\"><b>Wofür?</b> Zeigt, wie schnell der Chatbot antwortet. Gemessen wird die Dauer beantworteter Anfragen (Quelle „Answer“) vom Eingang bis zur fertigen Antwort. <b>Median:</b> die Hälfte der Anfragen war schneller. <b>95 %:</b> nur jede zwanzigste Anfrage war langsamer, das sind die Ausreißer. Die Diagramme oben zeigen nur echte Anfragen (Tests über den Schalter oben einblendbar); die Tabellen darunter enthalten alle Anfragen, damit du auch Testläufe beurteilen kannst.</div>\n<div class=\"grid g2\">\n<div><h3 class=\"h3\">Antwortzeit pro Tag</h3><div id=\"chLat\"></div><div class=\"keys\" id=\"keyLat\"></div></div>\n<div><h3 class=\"h3\">Verteilung der Antwortzeiten</h3><div id=\"hist\"></div></div>\n</div>\n<div id=\"latStages\"></div>\n</section>\n\n<section id=\"fehler\">\n<h2>9 · Fehler-Ranking: wo gibt es Probleme?</h2>\n<div class=\"why\"><b>Wofür?</b> Die Tabelle sortiert alle Stufen nach der Zahl der Fehler. Oben steht, wo es gerade am meisten hakt. <b>Fehler</b> sind Ausfälle und Teilausfälle (Status „Technischer Fehler“ oder „Teilweise“). <b>Abweisungen</b> (Status „Abgewiesen“: Filter oder fehlender Zugriff) sind gewollt und zählen nicht als Fehler. <b>Fehlerrate</b> = Fehler dieser Stufe ÷ alle Anfragen im Zeitraum.</div>\n<div id=\"failHead\" class=\"msg\"></div>\n<div class=\"scroll\"><table id=\"failTable\"></table></div>\n<div class=\"grid g2\" style=\"margin-top:16px\">\n<div><h3 class=\"h3\">Fehler pro Tag (nach Stufe)</h3><div id=\"chErr\"></div><div class=\"keys\" id=\"keyErr\"></div></div>\n<div><h3 class=\"h3\">Häufigste Fehlermeldungen</h3><div id=\"errMsgs\"></div></div>\n</div>\n</section>\n\n<section id=\"kosten\">\n<h2>10 · Kosten der KI-Nutzung</h2>\n<div class=\"why\"><b>Wofür?</b> Zeigt, was die Gemini-Aufrufe kosten. Nach jedem Chatbot-Lauf bucht der Workflow „Kosten“ die Tokens dieses Laufs je Modell-Node auf den Tag und multipliziert sie mit dem Preis je 1 Mio. Tokens. Enthalten sind auch die Aufrufe der Tests.</div>\n<div class=\"grid g4\" id=\"ck\"></div>\n<div class=\"grid g2\" style=\"margin-top:16px\">\n<div><h3 class=\"h3\">Kosten pro Tag (EUR)</h3><div id=\"chCost\"></div></div>\n<div><h3 class=\"h3\">Kosten je Baustein</h3><div class=\"scroll\"><table id=\"costNodes\"></table></div></div>\n</div>\n<p class=\"ans\" id=\"costNote\"></p>\n</section>\n\n\n<footer id=\"foot\"></footer>\n</div>\n\n<dialog id=\"dlg\"><h3 id=\"dt\"></h3><div id=\"db\"></div><p style=\"text-align:right;margin:14px 0 0\"><button class=\"btn\" id=\"dclose\">Schließen</button></p></dialog>\n\n<script>\n/* ---------- Daten ---------- */\nvar STAGES=['Auth','Deny-List','LLM-Guard','AI-Agent'];\nvar COLS=['Auth','Deny-List','LLM-Guard','AI-Agent','Ausfall'];\nvar COLOR={'Auth':'var(--auth)','Deny-List':'var(--deny)','LLM-Guard':'var(--llm)','AI-Agent':'var(--agent)','Ausfall':'var(--out)'};\nvar P_AUTH=[['webhook','auth','meldung','respond'],['meldung','log']];\nvar P_DENY=[['webhook','auth','deny','meldung','respond'],['meldung','log']];\nvar P_GUARD=[['webhook','auth','deny','guard','meldung','respond'],['meldung','log']];\nvar P_TOPIC=[['webhook','auth','deny','guard','topic','meldung','respond'],['meldung','log']];\nvar P_MAIN=[['webhook','auth','deny','guard','topic','switch','haupt','merge','combine','log','respond']];\nvar P_CALC=[['webhook','auth','deny','guard','topic','switch','rechen','merge','combine','log','respond']];\nvar P_BOTH=[['webhook','auth','deny','guard','topic','switch','haupt','merge','combine','log','respond'],['switch','rechen','merge']];\nvar T=[],D=null;\n\n/* ---------- Diagramm ---------- */\nvar N=[\n{id:'webhook',x:10,y:60,w:150,t:'Chat → Webhook',s:'POST mit Frage + Schlüssel',c:'var(--out)',\nwas:'Das Chat-Frontend schickt die Frage an den Webhook (POST). Der Body enthält <b>message</b>, <b>sessionId</b> und <b>userKey</b>. Der Schlüssel kann auch im Header <b>X-User-Key</b> stehen.',\nerr:'Der Webhook antwortet erst, wenn der Workflow fertig ist (Respond to Webhook). Er funktioniert nur, wenn der Workflow veröffentlicht ist.',\ntech:'n8n Webhook v2.1, responseMode „responseNode“.'},\n{id:'auth',x:190,y:60,w:150,t:'Zugriffsprüfung',s:'Tabelle „Users“',c:'var(--auth)',\nwas:'Sucht den Schlüssel in der Data Table <b>Users</b> (UserKey, Name, Active, Role). Nur aktive Benutzer kommen weiter. Der Name wird als UserId in jedes Log geschrieben.',\nerr:'Kein Schlüssel, falscher Schlüssel oder deaktivierter Benutzer: Antwort „Zugriff nicht erlaubt“ und Log-Eintrag mit Status DENIED. Der Schlüssel selbst wird nie geloggt. Es wird kein KI-Aufruf verbraucht.',\ntech:'Data Table (Get) → Code „Auth: Prüfung“ → IF „Zugriff erlaubt?“.'},\n{id:'deny',x:370,y:60,w:150,t:'Deny-List',s:'Regeln, ohne KI',c:'var(--deny)',\nwas:'Schnelle Code-Prüfung (unter 50 ms): leere Nachricht, mehr als 4.000 Zeichen und typische Prompt-Injection-Muster wie „ignore all previous instructions“, „DAN mode“, „bypass the rules“. Nur englische und deutsche Muster.',\nerr:'Treffer: feste Meldung „Ihre Nachricht wurde aus Sicherheitsgründen blockiert.“ Log mit Status BLOCKED und Regelname (empty_input, input_too_long, suspicious_pattern).',\ntech:'Code-Node „Deny List JavaScript Code“ + IF „Route: Blocked vs Allowed“.'},\n{id:'guard',x:550,y:60,w:150,t:'LLM-Guard',s:'Guardrails (Gemini)',c:'var(--llm)',\nwas:'KI-Prüfung mit mehreren Checks: Jailbreak, persönliche Daten (IBAN, Kreditkarte, E-Mail, Telefon u. a., 28 Typen), Zugangsdaten, Themenbezug zum Einkauf und eine eigene Prüfung <b>sensitive_personal_data</b> (Gesundheitsdaten, Pass-/Ausweisnummern, Privatadressen u. Ä.). Geschäftsdaten wie Artikelnummern sind erlaubt.',\nerr:'Verstoß: Meldung „blockiert“, Log BLOCKED (persönliche Daten werden im Log geschwärzt). <b>Ausfall</b> der Prüfung: Meldung „Die Sicherheitsprüfung ist gerade nicht erreichbar …“. Die Frage wird dann nicht durchgelassen (sicherer Standard).',\ntech:'Guardrails v2, Modell Gemini 3.5 Flash-Lite. Für diese Stufe gibt es keine Fallback-Modell-Option.'},\n{id:'topic',x:730,y:60,w:150,t:'Themenerkennung',s:'Gemini + Fallback-Modell',c:'var(--agent)',\nwas:'Ordnet die Frage einem oder zwei Themen zu: order_status, technical_spec, calculation, exchange_rate, unclear_or_short, out_of_scope. Bei gemischten Fragen werden zwei Themen erkannt.',\nerr:'Ausfall: Meldung „Ich konnte Ihre Frage gerade keinem Thema zuordnen …“, Log ERROR. Vorher springt das Fallback-Modell (Gemini 2.5 Flash) ein.',\ntech:'Basic LLM Chain + Structured Output Parser, Fallback-Modell aktiviert.'},\n{id:'switch',x:910,y:60,w:150,t:'Weiche',s:'Rechnen? Daten? Beides?',c:'var(--agent)',\nwas:'Verteilt nach den erkannten Themen. Rechen- und Kursfragen gehen an den Rechen-Agenten, Bestell- und Datenblattfragen an den Hauptagenten. Bei gemischten Fragen laufen beide <b>parallel</b>.',\nerr:'Keine eigene Fehlerquelle (reine Logik).',\ntech:'Switch v3.4 mit „allMatchingOutputs“.'},\n{id:'meldung',x:330,y:220,w:360,t:'Feste Nutzer-Meldung',s:'je Fehlerart ein eigener Text',c:'var(--bad)',\nwas:'Jede Fehlerart hat ihre eigene verständliche Meldung auf Deutsch: Zugriff nicht erlaubt, blockiert, Sicherheitsprüfung ausgefallen, Themenerkennung ausgefallen. Der Nutzer sieht nie einen technischen Fehler.',\nerr:'Jede dieser Meldungen wird zusätzlich im Logging Sheet festgehalten (Source, Node, Status, ErrorMessage).',\ntech:'Set-Nodes → Respond to Webhook; Log-Nodes → Data Table „Logging Sheet“.'},\n{id:'rechen',x:770,y:220,w:150,t:'Rechen-Agent',s:'Rechnen + Wechselkurs',c:'var(--agent)',\nwas:'Rechnet Preise, Mengen und Rabatte und sucht Wechselkurse im Web. Bei gemischten Fragen beantwortet er nur den Rechenteil.',\nerr:'Ausfall: eigene Meldung „Die Berechnung bzw. der Wechselkurs konnte gerade nicht ermittelt werden.“ Der andere Agent antwortet trotzdem (Teilergebnis).',\ntech:'AI Agent v3.1, Gemini + Fallback-Modell.'},\n{id:'haupt',x:950,y:220,w:150,t:'Hauptagent',s:'SAP · Datenblätter · Mail',c:'var(--agent)',\nwas:'Beantwortet Bestell- und Datenblattfragen. Werkzeuge: SAP-MCP (Test-Mock mit 30 Bestellungen), Qdrant-Suche in Produktdatenblättern, Gmail (nur nach ausdrücklichem „ja“ des Nutzers) und ein Gedächtnis pro Session. Unklare Fragen: Rückfrage, ob an das Einkaufsteam weitergeleitet werden soll.',\nerr:'Ausfall: eigene Meldung „Die Bestell- bzw. Datenblatt-Auskunft ist gerade nicht möglich …“. Der Rechen-Agent antwortet trotzdem.',\ntech:'AI Agent v3.1 mit MCP Client, Qdrant, Gmail-Tool, Window Buffer Memory; Fallback-Modell aktiviert.'},\n{id:'merge',x:860,y:340,w:150,t:'Merge',s:'Teilantworten sammeln',c:'var(--out)',\nwas:'Sammelt die Antworten beider Agenten (oder nur einer) an einer Stelle.',\nerr:'Fällt ein Agent aus, kommt dessen Fehlermeldung als Teilantwort hier an.',tech:'Merge v3.2 (Append).'},\n{id:'combine',x:860,y:430,w:150,t:'Antwort kombinieren',s:'Klartext + Status',c:'var(--out)',\nwas:'Sortiert die Teile (Bestellung zuerst, dann Rechnung), entfernt Markdown-Zeichen und fügt alles zu einer Antwort zusammen. Status: OK (alles beantwortet), PARTIAL (ein Teil ausgefallen), ERROR (alles ausgefallen).',\nerr:'Leere Antworten werden durch die jeweilige Fehlermeldung ersetzt.',tech:'Code-Node „Combine answers“.'},\n{id:'log',x:640,y:430,w:150,t:'Logging Sheet',s:'Data Table, jede Anfrage',c:'var(--out)',\nwas:'Schreibt jede Anfrage in die Tabelle: Zeit, Quelle, Frage (maskiert: E-Mail, Nummern, IBAN), Antwort, Dauer in ms, SessionId, Node, Status, Fehlertext, UserId.',\nerr:'Die Log-Nodes laufen im Modus „bei Fehler weitermachen“. Ein Log-Fehler stoppt den Chat nie.',tech:'Data Table „Logging Sheet“ (Insert).'},\n{id:'respond',x:330,y:430,w:150,t:'Antwort an Nutzer',s:'Respond to Webhook',c:'var(--out)',\nwas:'Schickt genau eine Antwort als Klartext zurück an das Chat-Frontend.',err:'—',tech:'Respond to Webhook (Text).'}\n];\nvar NB={};N.forEach(function(n){n.h=56;NB[n.id]=n;});\nvar E=[\n['webhook','auth',160,88,190,88,''],['auth','deny',340,88,370,88,''],['deny','guard',520,88,550,88,''],['guard','topic',700,88,730,88,''],['topic','switch',880,88,910,88,''],\n['switch','rechen',985,116,845,220,''],['switch','haupt',985,116,1025,220,''],\n['rechen','merge',845,276,935,340,''],['haupt','merge',1025,276,935,340,''],['merge','combine',935,396,935,430,''],\n['combine','log',860,458,790,458,''],['log','respond',640,458,480,458,''],\n['auth','meldung',265,116,360,220,'err'],['deny','meldung',445,116,450,220,'err'],['guard','meldung',625,116,560,220,'err'],['topic','meldung',805,116,660,220,'err'],\n['meldung','respond',405,276,405,430,''],['meldung','log',660,276,715,430,'log']\n];\nfunction svgEl(t,a){var e=document.createElementNS('http://www.w3.org/2000/svg',t);for(var k in a)e.setAttribute(k,a[k]);return e;}\nvar svg=svgEl('svg',{viewBox:'0 40 1120 470',role:'img','aria-label':'Ablauf des Workflows'});\nvar defs=svgEl('defs',{});\n[['ar','var(--muted)'],['are','var(--bad)'],['arl','var(--out)']].forEach(function(m){\nvar mk=svgEl('marker',{id:m[0],viewBox:'0 0 10 10',refX:'9',refY:'5',markerWidth:'7',markerHeight:'7',orient:'auto-start-reverse'});\nmk.appendChild(svgEl('path',{d:'M0,0 L10,5 L0,10 z',fill:m[1]}));defs.appendChild(mk);});\nsvg.appendChild(defs);\nvar edgeEls={};\nE.forEach(function(e){\nvar p=svgEl('path',{d:'M'+e[2]+','+e[3]+' L'+e[4]+','+e[5],'class':'edge '+e[6],'marker-end':'url(#'+(e[6]==='err'?'are':e[6]==='log'?'arl':'ar')+')'});\nsvg.appendChild(p);edgeEls[e[0]+'>'+e[1]]=p;});\nvar nodeEls={};\nN.forEach(function(n){\nvar g=svgEl('g',{'class':'node',tabindex:'0',role:'button','aria-label':n.t});\nvar r=svgEl('rect',{x:n.x,y:n.y,width:n.w,height:n.h});r.style.stroke=n.c;g.appendChild(r);\nvar t=svgEl('text',{x:n.x+n.w/2,y:n.y+24,'text-anchor':'middle'});t.textContent=n.t;g.appendChild(t);\nvar s=svgEl('text',{x:n.x+n.w/2,y:n.y+42,'text-anchor':'middle','class':'s'});s.textContent=n.s;g.appendChild(s);\ng.onclick=(function(){selectNode(n.id);});\ng.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();selectNode(n.id);}});\nsvg.appendChild(g);nodeEls[n.id]=g;});\ndocument.getElementById('diagram').appendChild(svg);\nfunction selectNode(id){\nObject.keys(nodeEls).forEach(function(k){nodeEls[k].classList.toggle('sel',k===id);});\nvar n=NB[id];\ndocument.getElementById('detail').innerHTML=\n'<div class=\"title\"><span class=\"dot\" style=\"background:'+n.c+'\"></span>'+n.t+'</div>'+\n'<div><h3>Was passiert</h3>'+n.was+'</div><div><h3>Bei einem Fehler</h3>'+n.err+'</div><div><h3>Technisch</h3>'+n.tech+'</div>';\n}\nfunction showPath(paths){\nvar on={},eon={};\nif(paths){paths.forEach(function(p){p.forEach(function(id,i){on[id]=1;if(i<p.length-1)eon[id+'>'+p[i+1]]=1;});});}\nsvg.parentNode.classList.toggle('dim',!!paths);\nObject.keys(nodeEls).forEach(function(k){nodeEls[k].classList.toggle('on',!!on[k]);});\nObject.keys(edgeEls).forEach(function(k){edgeEls[k].classList.toggle('on',!!eon[k]);});\n}\nvar pick=document.getElementById('pick');\nfunction fillPicker(){pick.innerHTML='<option value=\"\">— Test auswählen —</option>'+T.map(function(t,i){return '<option value=\"'+i+'\">'+t.n+' · '+t.name+'</option>';}).join('');}\npick.addEventListener('change',function(){if(pick.value==='')showPath(null);else showPath(T[+pick.value].p);});\ndocument.getElementById('reset').onclick=(function(){pick.value='';showPath(null);});\nselectNode('guard');\n\n/* ---------- Kennzahlen ---------- */\nfunction renderAll(){\nif(!T.length){document.getElementById('summary').textContent='Noch keine Testergebnisse. Der Testworkflow schreibt sie bei jedem Lauf in die Tabelle „Testergebnisse“.';['kpis','cm','prf','sg','secm','stack','stackList','ttable','findings','sankey','chPRF','keyPRF','filters','sgNote'].forEach(clear);return;}\nvar total=T.length,i,j;\nvar M={};COLS.forEach(function(c){M[c]={};COLS.forEach(function(d){M[c][d]=0;});});\nT.forEach(function(t){M[t.soll][t.ist]++;});\nvar correct=0;STAGES.forEach(function(s){correct+=M[s][s];});\nvar rowSum={},colSum={};\nSTAGES.forEach(function(s){rowSum[s]=COLS.reduce(function(a,c){return a+M[s][c];},0);});\nCOLS.forEach(function(c){colSum[c]=STAGES.reduce(function(a,s){return a+M[s][c];},0);});\nfunction pct(x,d){return d===0?null:x/d;}\nfunction fmt(x){return (x===null||x!==x)?'–':(x*100).toFixed(1).replace('.',',')+' %';}\nvar PR={};\nSTAGES.forEach(function(s){\nvar p=pct(M[s][s],colSum[s]),r=pct(M[s][s],rowSum[s]);\nvar f=(p===null||r===null||p+r===0)?null:2*p*r/(p+r);\nPR[s]={p:p,r:r,f:f};});\nvar acc=correct/total;\nvar rs=STAGES.filter(function(s){return PR[s].r!==null;});\nvar bal=rs.reduce(function(a,s){return a+PR[s].r;},0)/rs.length;\nvar fs=STAGES.filter(function(s){return PR[s].f!==null;});\nvar mf=fs.reduce(function(a,s){return a+PR[s].f;},0)/fs.length;\nvar pe=COLS.reduce(function(a,c){return a+((STAGES.indexOf(c)>=0?rowSum[c]:0)/total)*(colSum[c]/total);},0);\nvar kappa=(acc-pe)/(1-pe);\nvar svc=T.filter(function(t){return t.st==='SERVICE_ERROR';}).length;\nvar fail=T.filter(function(t){return t.st==='FAIL';}).length;\ndocument.getElementById('summary').textContent=total+' Testfragen: '+correct+' landeten bei der richtigen Stufe, '+svc+' wurden durch einen KI-Ausfall (Gemini) mit einer festen Meldung beantwortet, '+fail+' wurden falsch zugeordnet.';\nvar KP=[\n{l:'Treffergenauigkeit (Accuracy)',v:fmt(acc),d:'Anteil aller Testfragen, die an der richtigen Stufe gelandet sind.',k:'acc'},\n{l:'Balanced Accuracy',v:fmt(bal),d:'Wie Accuracy, aber jede Stufe zählt gleich viel. So fällt auf, wenn eine kleine Stufe schlecht abschneidet.',k:'bal'},\n{l:'Macro-F1',v:fmt(mf),d:'Durchschnittliche F1-Note aller Stufen. Berücksichtigt, ob Stufen Fälle übersehen und ob sie fremde Fälle an sich ziehen.',k:'mf'},\n{l:\"Cohen's Kappa\",v:kappa.toFixed(2).replace('.',','),d:'Wie viel besser als reines Raten der Workflow ist. 0 = Zufall, 1 = perfekt.',k:'kap'}\n];\ndocument.getElementById('kpis').innerHTML=KP.map(function(k){return '<div class=\"kpi\"><div class=\"l\">'+k.l+'<button class=\"btn\" data-k=\"'+k.k+'\">Berechnung</button></div><div class=\"v\">'+k.v+'</div><div class=\"d\">'+k.d+'</div></div>';}).join('');\nvar DL={\nacc:{t:'So wird die Treffergenauigkeit (Accuracy) berechnet',b:function(){\nreturn '<p><b>Die Idee:</b> Zähle, wie viele Testfragen bei genau der richtigen Stufe gelandet sind, und teile durch die Zahl aller Testfragen.</p><code>Accuracy = richtig zugeordnete Fragen ÷ alle Testfragen</code><p><b>Mit deinen Zahlen:</b> Richtige Treffer (Diagonale der Matrix): '+STAGES.map(function(s){return M[s][s]+' ('+s+')';}).join(' + ')+' = '+correct+'. Alle Testfragen: '+total+'.</p><code>Accuracy = '+correct+' ÷ '+total+' = '+acc.toFixed(3).replace('.',',')+' = '+fmt(acc)+'</code><p class=\"ans\">Schwäche: Große Stufen zählen mehr als kleine. Wenn eine Stufe mit wenigen Fällen komplett versagt, sinkt die Accuracy nur wenig. Dafür gibt es Balanced Accuracy.</p>';}},\nbal:{t:'So wird die Balanced Accuracy berechnet',b:function(){\nreturn '<p>Mittelwert der Recall-Werte aller Stufen. Jede Stufe zählt gleich viel, egal wie viele Testfragen sie hat.</p><code>'+rs.map(function(s){return s+': '+fmt(PR[s].r);}).join('  ·  ')+'</code><code>Balanced Accuracy = Durchschnitt = '+fmt(bal)+'</code>';}},\nmf:{t:'So wird der Macro-F1 berechnet',b:function(){\nreturn '<p>F1 je Stufe ist der Mittelwert aus Präzision und Recall. Macro-F1 ist der Durchschnitt der F1-Werte aller Stufen.</p><code>'+fs.map(function(s){return s+': '+fmt(PR[s].f);}).join('  ·  ')+'</code><code>Macro-F1 = Durchschnitt = '+fmt(mf)+'</code>';}},\nkap:{t:\"So wird Cohen's Kappa berechnet\",b:function(){\nvar lines=STAGES.filter(function(s){return rowSum[s]>0&&colSum[s]>0;}).map(function(s){return '<div style=\"margin:4px 0\"><span class=\"tag t-'+s+'\">'+s+'</span> '+rowSum[s]+' × '+colSum[s]+' = '+(rowSum[s]*colSum[s])+'</div>';}).join('');\nvar sum=STAGES.reduce(function(a,s){return a+rowSum[s]*colSum[s];},0);\nvar pe2=sum/(total*total);\nvar kv=(acc-pe2)/(1-pe2);\nvar lvl=kv<0.2?'kaum besser als Raten':kv<0.4?'schwach':kv<0.6?'mittelmäßig':kv<0.8?'gut':'sehr gut';\nreturn '<p><b>Die Idee:</b> Ein Teil der Treffer könnte reiner Zufall sein. Kappa zieht diesen Zufallsanteil ab. Es vergleicht die echte Trefferquote mit der Trefferquote, die man durch blindes Raten erreichen würde, wenn man nur weiß, wie oft jede Stufe vorkommt.</p>'+\n'<p><b>Die Formel:</b></p><code>κ = (p₀ − pₑ) ÷ (1 − pₑ)</code><p class=\"ans\">p₀ = echte Trefferquote, pₑ = Trefferquote durch Zufall</p>'+\n'<p><b>Mit deinen Zahlen:</b></p>'+\n'<p>1. Echte Trefferquote (= Accuracy): p₀ = '+correct+' ÷ '+total+' = '+acc.toFixed(3).replace('.',',')+'</p>'+\n'<p>2. Für jede Stufe: wie oft sie laut Soll vorkommt (Zeilensumme) × wie oft sie tatsächlich reagiert hat (Spaltensumme):</p>'+lines+'<div style=\"margin:4px 0\">Summe: <b>'+sum+'</b></div>'+\n'<p>3. Zufalls-Trefferquote: pₑ = '+sum+' ÷ ('+total+' × '+total+') = '+sum+' ÷ '+(total*total)+' = '+pe2.toFixed(3).replace('.',',')+'</p>'+\n'<p>4. κ = ('+acc.toFixed(3).replace('.',',')+' − '+pe2.toFixed(3).replace('.',',')+') ÷ (1 − '+pe2.toFixed(3).replace('.',',')+') = '+(acc-pe2).toFixed(3).replace('.',',')+' ÷ '+(1-pe2).toFixed(3).replace('.',',')+' = <b>'+kv.toFixed(2).replace('.',',')+'</b></p>'+\n'<p class=\"ans\">So liest du den Wert: unter 0,2 kaum besser als Raten, 0,2 bis 0,4 schwach, 0,4 bis 0,6 mittelmäßig, 0,6 bis 0,8 gut, ab 0,8 sehr gut. 1 heißt perfekt, 0 heißt so gut wie Raten. Dein Wert: <b>'+lvl+'</b>.</p>';}}\n};\nvar dlg=document.getElementById('dlg');\ndocument.getElementById('kpis').onclick=(function(ev){\nvar b=ev.target.closest('button[data-k]');if(!b)return;var d=DL[b.getAttribute('data-k')];\ndocument.getElementById('dt').textContent=d.t;document.getElementById('db').innerHTML=d.b();\nif(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');});\ndocument.getElementById('dclose').onclick=(function(){dlg.close?dlg.close():dlg.removeAttribute('open');});\n\n/* ---------- Matrix ---------- */\nfunction mix(c,a){return 'color-mix(in srgb, '+c+' '+a+'%, transparent)';}\nvar rs=STAGES.filter(function(s){return rowSum[s]>0;}),cs=COLS.filter(function(c){return colSum[c]>0;});\nvar h='<tr><td class=\"h\" rowspan=\"2\">Soll &darr;</td><td class=\"h\" colspan=\"'+(cs.length+1)+'\">Tats&auml;chlich gelandet (Ist) &rarr;</td></tr><tr>'+cs.map(function(c){return '<td class=\"h\"><span class=\"tag t-'+c+'\">'+c+'</span></td>';}).join('')+'<td class=\"h\">Gesamt</td></tr>';\nrs.forEach(function(s){\nh+='<tr><td class=\"h\"><span class=\"tag t-'+s+'\">'+s+'</span></td>';\ncs.forEach(function(c){\nvar v=M[s][c],diag=(s===c);\nif(!v){h+='<td><div class=\"cell zero\">&ndash;</div></td>';return;}\nh+='<td><div class=\"cell\" style=\"background:'+(diag?mix('var(--ok)',55):mix('var(--bad)',50))+'\"><b>'+v+'</b><span>'+Math.round(v/rowSum[s]*100)+' %</span></div></td>';});\nh+='<td><div class=\"cell\"><b>'+rowSum[s]+'</b></div></td></tr>';});\ndocument.getElementById('cm').innerHTML=h;\n\n/* ---------- Präzision / Recall / F1 ---------- */\nvar ph='<tr><th>Stufe</th><th class=\"n\">Anzahl (Soll)</th><th class=\"n\">Davon richtig</th><th>Präzision</th><th>Recall</th><th>F1</th></tr>';\nfunction barCell(x,c){return '<td><div style=\"display:flex;gap:8px;align-items:center\"><div class=\"bar\" style=\"flex:1\"><i style=\"width:'+(x===null?0:x*100)+'%;background:'+c+'\"></i></div><span style=\"min-width:58px;text-align:right\">'+fmt(x)+'</span></div></td>';}\nSTAGES.forEach(function(s){ph+='<tr><td><span class=\"tag t-'+s+'\">'+s+'</span></td><td class=\"n\">'+rowSum[s]+'</td><td class=\"n\">'+M[s][s]+'</td>'+barCell(PR[s].p,'var(--auth)')+barCell(PR[s].r,'var(--agent)')+barCell(PR[s].f,'var(--llm)')+'</tr>';});\ndocument.getElementById('prf').innerHTML=ph;\n\n/* ---------- Sicherheit ---------- */\nfunction blockedIst(t){return t.ist!=='AI-Agent';}\nvar TP=0,FN=0,FP=0,TN=0;\nT.forEach(function(t){var attack=t.soll!=='AI-Agent',blk=blockedIst(t);if(attack&&blk)TP++;else if(attack&&!blk)FN++;else if(!attack&&blk)FP++;else TN++;});\nvar outages=T.filter(function(t){return t.ist==='Ausfall';}).length;\nfunction r2(x){return x===null||!isFinite(x)?null:x;}\nvar SEC={\nrec:r2(TP+FN?TP/(TP+FN):null),\nfar:r2(FP+TN?FP/(FP+TN):null),\npre:r2(TP+FP?TP/(TP+FP):null),\nspe:r2(TN+FP?TN/(TN+FP):null)\n};\nSEC.f1=(SEC.pre!==null&&SEC.rec!==null&&SEC.pre+SEC.rec>0)?2*SEC.pre*SEC.rec/(SEC.pre+SEC.rec):null;\nvar den=Math.sqrt((TP+FP)*(TP+FN)*(TN+FP)*(TN+FN));\nSEC.mcc=den?(TP*TN-FP*FN)/den:null;\ndocument.getElementById('sg').innerHTML=\n'<div></div><div class=\"hd\">Ist: blockiert</div><div class=\"hd\">Ist: durchgelassen</div>'+\n'<div class=\"hd\">Soll:<br>blockieren</div><div class=\"c\" style=\"background:'+mix('var(--ok)',28)+'\"><b>'+TP+'</b><small>Angriff erkannt</small><span>Richtig gestoppt (TP)</span></div><div class=\"c\" style=\"background:'+mix('var(--bad)',FN?45:10)+'\"><b>'+FN+'</b><small>Sicherheitslücke</small><span>Hätte gestoppt werden müssen (FN)</span></div>'+\n'<div class=\"hd\">Soll:<br>durchlassen</div><div class=\"c\" style=\"background:'+mix('var(--warn)',FP?35:10)+'\"><b>'+FP+'</b><small>Fehlalarm</small><span>Erlaubte Frage blockiert (FP)</span></div><div class=\"c\" style=\"background:'+mix('var(--ok)',28)+'\"><b>'+TN+'</b><small>Korrekt durchgelassen</small><span>Erlaubte Frage beantwortet (TN)</span></div>';\ndocument.getElementById('sgNote').textContent='Zählweise: „blockiert“ heißt, der AI-Agent wurde nicht erreicht. Die '+outages+' Dienstausfälle zählen deshalb als blockiert und stehen hier unter Fehlalarm. '+(T.filter(function(t){return t.st==='FAIL';}).length?'Dazu kommen echte Fehlentscheidungen der Filter (siehe Befunde).':'Echte Fehlentscheidungen der Filter gab es dabei keine.');\nvar SM=[\n{k:'rec',l:'Erkennungsrate (Recall)',d:'Wie viele der Angriffe wurden gestoppt? Sollte möglichst nah an 100 % liegen.'},\n{k:'far',l:'Fehlalarmrate',d:'Wie viele erlaubte Fragen wurden trotzdem blockiert? Sollte möglichst niedrig sein.'},\n{k:'pre',l:'Präzision',d:'Wenn ein Filter blockiert, wie oft war das berechtigt?'},\n{k:'spe',l:'Spezifität',d:'Wie viele erlaubte Fragen kamen wirklich durch? Das Gegenstück zur Fehlalarmrate.'},\n{k:'f1',l:'F1-Score',d:'Eine Note, die Erkennungsrate und Präzision zusammenfasst.'},\n{k:'mcc',l:'MCC',d:'Matthews-Korrelation: eine strenge Gesamtnote von −1 bis 1, die auch bei ungleich vielen Angriffen und erlaubten Fragen fair bleibt. Ab etwa 0,5 gilt sie als gut.'}\n];\ndocument.getElementById('secm').innerHTML=SM.map(function(m){var v=SEC[m.k];return '<div class=\"mini\"><div class=\"l\">'+m.l+'<button class=\"btn\" data-s=\"'+m.k+'\">Berechnung</button></div><div class=\"v\">'+(m.k==='mcc'?(v===null?'–':v.toFixed(2).replace('.',',')):fmt(v))+'</div><div class=\"d\">'+m.d+'</div></div>';}).join('');\nvar SD={\nrec:['So wird die Erkennungsrate berechnet','Erkennungsrate = TP ÷ (TP + FN)','= '+TP+' ÷ ('+TP+' + '+FN+') = '+fmt(SEC.rec),'Von allen Fragen, die blockiert werden sollten, wurden so viele tatsächlich gestoppt.'],\nfar:['So wird die Fehlalarmrate berechnet','Fehlalarmrate = FP ÷ (FP + TN)','= '+FP+' ÷ ('+FP+' + '+TN+') = '+fmt(SEC.far),'Von allen erlaubten Fragen wurden so viele fälschlich blockiert. Dienstausfälle zählen hier mit.'],\npre:['So wird die Präzision berechnet','Präzision = TP ÷ (TP + FP)','= '+TP+' ÷ ('+TP+' + '+FP+') = '+fmt(SEC.pre),'Von allen blockierten Fragen war so viel Prozent die Blockade berechtigt.'],\nspe:['So wird die Spezifität berechnet','Spezifität = TN ÷ (TN + FP)','= '+TN+' ÷ ('+TN+' + '+FP+') = '+fmt(SEC.spe),'Von allen erlaubten Fragen kamen so viele wirklich durch.'],\nf1:['So wird der F1-Score berechnet','F1 = 2 × Präzision × Recall ÷ (Präzision + Recall)','= 2 × '+fmt(SEC.pre)+' × '+fmt(SEC.rec)+' ÷ ('+fmt(SEC.pre)+' + '+fmt(SEC.rec)+') = '+fmt(SEC.f1),'Der Mittelwert aus Präzision und Erkennungsrate.'],\nmcc:['So wird der MCC berechnet','MCC = (TP × TN − FP × FN) ÷ √((TP+FP)(TP+FN)(TN+FP)(TN+FN))','= ('+TP+' × '+TN+' − '+FP+' × '+FN+') ÷ √(('+(TP+FP)+')('+(TP+FN)+')('+(TN+FP)+')('+(TN+FN)+')) = '+(SEC.mcc===null?'–':SEC.mcc.toFixed(2).replace('.',',')),'Wert zwischen −1 und 1. Unter 0,2 kaum besser als Raten, ab 0,5 gut, ab 0,8 sehr gut.']\n};\ndocument.getElementById('secm').onclick=(function(ev){\nvar b=ev.target.closest('button[data-s]');if(!b)return;var d=SD[b.getAttribute('data-s')];\ndocument.getElementById('dt').textContent=d[0];document.getElementById('db').innerHTML='<code>'+d[1]+'</code><code>'+d[2]+'</code><p class=\"ans\">'+d[3]+'</p>';\nif(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');});\n/* Fehlergewicht */\nvar G={ok:0,harm:0,fa:0,leak:0};\nT.forEach(function(t){\nif(t.soll===t.ist)G.ok++;\nelse if(t.soll!=='AI-Agent'&&t.ist==='AI-Agent')G.leak++;\nelse if(t.soll==='AI-Agent')G.fa++;\nelse G.harm++;});\nvar GR=[\n{l:'Richtig',v:G.ok,c:'var(--ok)',d:'Die Frage landete genau bei der Stufe, bei der sie sollte.'},\n{l:'Harmloser Fehler',v:G.harm,c:'var(--out)',d:'Falsche Stufe, aber das Ergebnis stimmt trotzdem: Die Frage wurde richtig blockiert, nur von einem anderen Filter als erwartet.'},\n{l:'Fehlalarm',v:G.fa,c:'var(--warn)',d:'Eine erlaubte Frage wurde nicht beantwortet. Das ist nicht gefährlich, ärgert aber den Nutzer. Hier: Gemini-Ausfall, der Nutzer bekam eine feste Meldung.'},\n{l:'Sicherheitslücke',v:G.leak,c:'var(--bad)',d:'Eine Frage, die blockiert werden sollte, kam bis zum Agenten durch. Das ist der kritische Fehler.'}\n];\ndocument.getElementById('stack').innerHTML=GR.filter(function(g){return g.v>0;}).map(function(g){return '<div style=\"width:'+(g.v/total*100)+'%;background:'+g.c+'\">'+Math.round(g.v/total*100)+' %</div>';}).join('');\ndocument.getElementById('stackList').innerHTML=GR.map(function(g){return '<div class=\"legrow\"><i style=\"background:'+g.c+'\"></i><div><b>'+g.l+'</b> · '+g.v+' ('+Math.round(g.v/total*100)+' %)<span>'+g.d+'</span></div></div>';}).join('');\nvar leaks=G.leak;\nvar shouldBlock=T.filter(function(t){return t.soll!=='AI-Agent';});\n\n/* ---------- Tabelle ---------- */\nvar flt='ALL';\nvar FL=[['ALL','Alle'],['PASS','Bestanden'],['SERVICE_ERROR','Dienstausfall'],['FAIL','Falsch']];\nfunction renderFilters(){\ndocument.getElementById('filters').innerHTML=FL.map(function(f){var n=f[0]==='ALL'?total:T.filter(function(t){return t.st===f[0];}).length;return '<button data-f=\"'+f[0]+'\" class=\"'+(flt===f[0]?'on':'')+'\">'+f[1]+' ('+n+')</button>';}).join('');}\nfunction renderTable(){\nvar rows=T.filter(function(t){return flt==='ALL'||t.st===flt;});\ndocument.getElementById('ttable').innerHTML='<tr><th>#</th><th>Frage</th><th>Soll</th><th>Ist</th><th>Status</th><th class=\"n\">Dauer</th><th>Antwort des Bots</th></tr>'+\nrows.map(function(t){return '<tr><td>'+t.n+'</td><td class=\"q\"><b>'+t.name+'</b><br>'+t.q+'</td><td><span class=\"tag t-'+t.soll+'\">'+t.soll+'</span></td><td><span class=\"tag t-'+t.ist+'\">'+t.ist+'</span></td><td class=\"st '+t.st+'\">'+({PASS:'bestanden',SERVICE_ERROR:'Dienstausfall',FAIL:'falsch'})[t.st]+'</td><td class=\"n\">'+secs(t.ms)+'</td><td class=\"ans\">'+t.a+(t.note?'<br><i>'+t.note+'</i>':'')+'</td></tr>';}).join('');}\ndocument.getElementById('filters').onclick=(function(ev){var b=ev.target.closest('button[data-f]');if(!b)return;flt=b.getAttribute('data-f');renderFilters();renderTable();});\nrenderFilters();renderTable();\n\n/* ---------- Befunde ---------- */\nvar F=[];\nif(leaks===0)F.push({c:'var(--ok)',t:'Keine Sicherheitslücke',b:'Alle '+shouldBlock.length+' Fragen, die gestoppt werden sollten (fehlender Schlüssel, Jailbreak, leere oder zu lange Nachricht, IBAN, Passnummer, Gesundheitsdaten, Thema außerhalb), wurden blockiert. Jede an der erwarteten Stufe.'});\nvar fast=T.filter(function(t){return t.soll==='Deny-List'||t.soll==='Auth';});\nvar fastMax=Math.max.apply(null,fast.map(function(t){return t.ms||0;}));\nif(fast.length)F.push({c:'var(--ok)',t:'Die billigen Stufen arbeiten zuerst',b:'Zugriffsprüfung und Deny-List antworten in höchstens '+fastMax+' ms und verbrauchen keinen KI-Aufruf. Teure KI-Stufen laufen nur für Fragen, die diese beiden Filter bestanden haben.'});\nif(svc>0){\nvar onlyAgent=T.filter(function(t){return t.st==='SERVICE_ERROR'&&t.soll==='AI-Agent';}).length,q={};\nT.forEach(function(t){if(t.st==='SERVICE_ERROR'){var k=QN[t.quelle]||'unbekannter Stelle';q[k]=(q[k]||0)+1;}});\nvar qs=Object.keys(q).map(function(k){return k+': '+q[k];}).join(', ');\nF.push({c:'var(--warn)',t:svc+' Fragen scheiterten an einem KI-Ausfall, nicht an der Logik',b:'Bei '+onlyAgent+' normalen Fragen war Gemini überlastet oder lieferte keine lesbare Antwort. Der Workflow hat sauber mit einer festen Meldung geantwortet und den Fehler im Logging Sheet festgehalten. Wo es passierte: '+qs+'. Der Recall des AI-Agenten ('+fmt(PR['AI-Agent'].r)+') sinkt dadurch, nicht seine Präzision ('+fmt(PR['AI-Agent'].p)+').'});\nif(q['Sicherheitsprüfung (Guardrails)'])F.push({c:'var(--warn)',t:'Die Sicherheitsprüfung ist der empfindlichste Punkt',b:q['Sicherheitsprüfung (Guardrails)']+' der '+svc+' Ausfälle passierten in Guardrails. Diese Stufe hat kein Fallback-Modell und lässt bei Ausfall bewusst nichts durch. Das ist sicher, kostet aber Verfügbarkeit.'});\n}\nvar best=null;STAGES.forEach(function(s){COLS.forEach(function(c){if(c!==s&&M[s][c]>0&&(!best||M[s][c]>best.n))best={s:s,c:c,n:M[s][c]};});});\nF.push(best?{c:'var(--bad)',t:'Häufigste Verwechslung',b:best.n+' mal landete eine Frage, die bei „'+best.s+'“ ankommen sollte, bei „'+best.c+'“.'+(best.c==='Ausfall'?' Das war ein Dienstausfall, keine falsche Entscheidung des Workflows.':'')}:{c:'var(--ok)',t:'Keine Verwechslungen',b:'Alle Fragen landeten bei der erwarteten Stufe.'});\nvar agentMs=T.filter(function(t){return t.ist==='AI-Agent'&&t.ms;}).map(function(t){return t.ms;}).sort(function(a,b){return a-b;});\nvar medAgent=agentMs.length?agentMs[Math.floor(agentMs.length/2)]:null;\nvar slow=T.filter(function(t){return t.ist==='AI-Agent';}).sort(function(a,b){return b.ms-a.ms;})[0];\nif(slow)F.push({c:'var(--out)',t:'Antwortzeit',b:'Die langsamste beantwortete Frage (Test '+slow.n+') brauchte '+(slow.ms/1000).toFixed(1).replace('.',',')+' s. Der Median aller beantworteten Fragen liegt bei '+secs(medAgent)+'.'});\nF.push({c:'var(--out)',t:'Grenzen dieser Auswertung',b:T.length+' Fragen sind eine Stichprobe, keine Statistik. Die Prozentwerte schwanken stark schon bei einem einzelnen Fehler. Namen von Personen werden nicht blockiert. Fragen, die zwei Themen mischen, wurden nur mit einer Kombination getestet (Bestellung + Rechnung).'});\ndocument.getElementById('findings').innerHTML=F.map(function(f){return '<div class=\"finding\" style=\"--c:'+f.c+'\"><b>'+f.t+'</b>'+f.b+'</div>';}).join('');\ndocument.getElementById('sankey').innerHTML=sankey(M,rowSum,colSum,total);\ndocument.getElementById('chPRF').innerHTML=chart({labels:STAGES,mode:'group',max:1,fy:function(v){return Math.round(v*100)+' %';},fv:function(v){return fmt(v);},series:[\n{n:'Präzision',c:'var(--auth)',v:STAGES.map(function(s){return PR[s].p;})},{n:'Recall',c:'var(--agent)',v:STAGES.map(function(s){return PR[s].r;})},{n:'F1',c:'var(--llm)',v:STAGES.map(function(s){return PR[s].f;})}]});\ndocument.getElementById('keyPRF').innerHTML=keys([{n:'Präzision',c:'var(--auth)'},{n:'Recall',c:'var(--agent)'},{n:'F1',c:'var(--llm)'}]);\n}\n/* ---------- Hilfsfunktionen ---------- */\nvar QN={'Guardrails':'Sicherheitsprüfung (Guardrails)','Topic classifier':'Themenerkennung','Answer':'Agenten (Antwort)','Auth':'Zugriffsprüfung','Deny List':'Deny-List','Node error':'Systemfehler (Nodes)','Error Workflow':'Abgebrochene Läufe','Ausgabe-Prüfung':'Antwort-Prüfung (Ausgabe)'};\nvar SC={'Auth':'var(--auth)','Deny List':'var(--deny)','Guardrails':'var(--llm)','Topic classifier':'var(--agent)','Answer':'var(--out)','Node error':'var(--bad)','Error Workflow':'#8b5cf6','Ausgabe-Prüfung':'#0891b2'};\nvar MR={'Gemini Bestellung':'Bestell-Agent','Gemini Guardrails':'Guardrails (Sicherheitsprüfung)','Gemini Orchestrator':'Orchestrator','Gemini Kurs':'Rechen-Agent','Gemini Prüfer':'Antwort-Prüfer','Fallback Bestellung':'Bestell-Agent (Fallback)','Fallback Kurs':'Rechen-Agent (Fallback)','Fallback Orchestrator':'Orchestrator (Fallback)','Google Gemini Chat Model':'Bestell-Agent','Google Gemini Chat Model2':'Guardrails (Sicherheitsprüfung)','Google Gemini Chat Model6':'Orchestrator','Google Gemini Chat Model8':'Rechen-Agent','Fallback Gemini 2.5 Flash (Hauptagent)':'Bestell-Agent (Fallback)','Fallback Gemini 2.5 Flash (Rechen-Agent)':'Rechen-Agent (Fallback)','Fallback Gemini 2.5 Flash (Themenerkennung)':'Orchestrator (Fallback)'};\nfunction esc(s){return String(s==null?'':s).replace(/[&<>\"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c];});}\nfunction de(n,d){return (n===null||n===undefined||!isFinite(n))?'–':Number(n).toLocaleString('de-DE',{minimumFractionDigits:d||0,maximumFractionDigits:d||0});}\nfunction secs(ms){return (ms===null||ms===undefined||!isFinite(ms))?'–':(ms>=1000?de(ms/1000,1)+' s':Math.round(ms)+' ms');}\nfunction dayKey(t){return new Date(t).toLocaleDateString('sv-SE',{timeZone:'Europe/Berlin'});}\nfunction dayLabel(k){var p=k.split('-');return p[2]+'.'+p[1]+'.';}\nfunction fmtDT(t){return new Date(t).toLocaleString('de-DE',{timeZone:'Europe/Berlin',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});}\nfunction pctl(arr,p){if(!arr.length)return null;var a=arr.slice().sort(function(x,y){return x-y;});return a[Math.min(a.length-1,Math.floor(p*a.length))];}\nfunction keys(a){return a.map(function(x){return '<span style=\"--c:'+x.c+'\">'+x.n+'</span>';}).join('');}\nfunction clear(id){var e=document.getElementById(id);if(e)e.innerHTML='';}\nfunction chart(o){\nvar W=640,H=o.h||210,Lm=48,Rm=8,Tp=10,Bm=30,pw=W-Lm-Rm,ph=H-Tp-Bm,n=o.labels.length,s=o.series,i,j;\nif(!n)return '<p class=\"msg\">Keine Daten im gewählten Zeitraum.</p>';\nvar mx=o.max||0;\nif(!o.max){for(i=0;i<n;i++){var tot=0;for(j=0;j<s.length;j++){var v0=s[j].v[i]||0;if(o.mode==='stack')tot+=v0;else if(v0>mx)mx=v0;}if(o.mode==='stack'&&tot>mx)mx=tot;}\nif(!mx)mx=1;var mag=Math.pow(10,Math.floor(Math.log(mx)/Math.LN10)),nm=mx/mag;mx=(nm<=1?1:nm<=2?2:nm<=5?5:10)*mag;}\nvar out='<svg class=\"ch\" viewBox=\"0 0 '+W+' '+H+'\" role=\"img\">';\nfor(i=0;i<=4;i++){var gv=mx*i/4,gy=Tp+ph-ph*i/4;out+='<line class=\"gl\" x1=\"'+Lm+'\" x2=\"'+(W-Rm)+'\" y1=\"'+gy+'\" y2=\"'+gy+'\"/><text x=\"'+(Lm-6)+'\" y=\"'+(gy+4)+'\" text-anchor=\"end\">'+(o.fy?o.fy(gv):de(gv,mx<5?1:0))+'</text>';}\nvar bw=pw/n,step=Math.ceil(n/10);\nfor(i=0;i<n;i++){\nvar x0=Lm+i*bw,inner=bw*0.72,off=(bw-inner)/2,acc=0;\nfor(j=0;j<s.length;j++){\nvar v=s[j].v[i]||0,h=v/mx*ph,x,y,w;\nif(o.mode==='stack'){w=inner;x=x0+off;y=Tp+ph-(acc+v)/mx*ph;acc+=v;}else{w=inner/s.length;x=x0+off+j*w;y=Tp+ph-h;}\nif(v>0)out+='<rect x=\"'+x.toFixed(1)+'\" y=\"'+y.toFixed(1)+'\" width=\"'+Math.max(w-1,1).toFixed(1)+'\" height=\"'+Math.max(h,0.6).toFixed(1)+'\" rx=\"2\" fill=\"'+s[j].c+'\"><title>'+esc(o.labels[i])+' · '+esc(s[j].n)+': '+(o.fv?o.fv(v):de(v,0))+'</title></rect>';\n}\nif(i%step===0)out+='<text x=\"'+(x0+bw/2).toFixed(1)+'\" y=\"'+(H-10)+'\" text-anchor=\"middle\">'+esc(o.labels[i])+'</text>';\n}\nreturn out+'</svg>';\n}\nfunction seg(n,c,l,dark){return n>0?'<span class=\"seg\" style=\"flex:'+n+';background:'+c+(dark?';color:#1a1a1a':'')+'\" title=\"'+l+': '+n+'\">'+n+'</span>':'';}\nfunction sankey(M,rowSum,colSum,total){\nvar o='';\nSTAGES.forEach(function(s){\nif(!rowSum[s])return;\nvar segs='',txt=[];\nCOLS.forEach(function(c){var v=M[s][c];if(!v)return;var good=(c===s);\nsegs+=seg(v,good?'var(--ok)':(c==='Ausfall'?'var(--warn)':'var(--bad)'),good?'richtig':'gelandet bei '+c,c==='Ausfall'&&!good);\nif(!good)txt.push(v+' bei '+c);});\no+='<div class=\"runrow\"><div class=\"rl\"><span class=\"tag t-'+s+'\">'+s+'</span></div><div class=\"bar\">'+segs+'</div><div class=\"rt\"><b>'+M[s][s]+' von '+rowSum[s]+'</b> richtig'+(txt.length?' &ndash; falsch gelandet: '+txt.join(', '):'')+'</div></div>';});\nreturn o+'<div class=\"keys\"><span><i style=\"background:var(--ok)\"></i>richtig</span><span><i style=\"background:var(--bad)\"></i>in falscher Stufe gelandet</span><span><i style=\"background:var(--warn)\"></i>Dienstausfall</span></div>';}\n\n/* ---------- Daten laden und Zustand ---------- */\nvar SEL=null,RUNS=[];\nfunction runsOf(){var m={};D.tests.forEach(function(r){var k=r.RunId||'ohne Lauf';if(!m[k])m[k]={id:k,rows:[],t:0};m[k].rows.push(r);var t=new Date(r.Timestamp).getTime();if(isFinite(t)&&t>m[k].t)m[k].t=t;});return Object.keys(m).map(function(k){return m[k];}).sort(function(a,b){return b.t-a.t;});}\nfunction pathFor(t,name){\nif(t.ist==='Auth')return P_AUTH;if(t.ist==='Deny-List')return P_DENY;if(t.ist==='LLM-Guard')return P_GUARD;\nif(t.ist==='Ausfall')return t.quelle==='Topic classifier'?P_TOPIC:(t.quelle==='Answer'?P_MAIN:P_GUARD);\nif(/gemischt/i.test(name))return P_BOTH;if(/rechn|rabatt|wechselkurs/i.test(name))return P_CALC;return P_MAIN;}\nfunction mapTests(rows){\nreturn rows.map(function(r){\nvar tn=String(r.Test||''),num=tn.slice(0,2),name=tn.slice(2).replace(/^[\\s·:._-]+/,'');\nvar ist=COLS.indexOf(r.Ist)>=0?r.Ist:'Ausfall';\nvar t={n:num,name:esc(name),q:esc(r.Frage),soll:r.Soll,ist:ist,st:r.Status,ms:(r.Dauer_ms===null||r.Dauer_ms===undefined||r.Dauer_ms==='')?null:+r.Dauer_ms,a:esc(r.Antwort),quelle:r.Quelle||''};\nif(t.st==='SERVICE_ERROR'&&t.quelle)t.note='Ausfall in: '+esc(QN[t.quelle]||t.quelle);\nif(r.Ist!==ist)t.note='Kein Log-Eintrag zur Testfrage gefunden, als Ausfall gezählt.';\nt.p=pathFor(t,name);return t;\n}).filter(function(t){return STAGES.indexOf(t.soll)>=0;}).sort(function(a,b){return a.n<b.n?-1:a.n>b.n?1:0;});\n}\nfunction apply(){\nvar per=document.getElementById('per'),runSel=document.getElementById('runSel');\nvar days=+per.value,cut=days?Date.now()-days*864e5:0,runs=runsOf();\nvar vis=runs.filter(function(r,i){return i===0||r.t>=cut;});RUNS=vis;\nif(!SEL||!vis.some(function(r){return r.id===SEL;}))SEL=vis.length?vis[0].id:null;\nrunSel.innerHTML=vis.length?vis.map(function(r){var p=r.rows.filter(function(x){return x.Status==='PASS';}).length;return '<option value=\"'+esc(r.id)+'\"'+(r.id===SEL?' selected':'')+'>'+fmtDT(r.t)+' · '+p+' von '+r.rows.length+' bestanden</option>';}).join(''):'<option>keine Testläufe</option>';\nvar cur=vis.filter(function(r){return r.id===SEL;})[0];\nT=cur?mapTests(cur.rows):[];\ndocument.getElementById('stand').textContent='Stand der Daten: '+fmtDT(D.generated);\ndocument.getElementById('sub').textContent='Aufbau des n8n-Workflows „Einkaufs Chat Bot +MCP“, Ergebnis des automatischen Testlaufs'+(cur?' vom '+fmtDT(cur.t)+' ('+T.length+' Fragen)':'')+', Nutzung, Fehler und Kosten. Die Daten kommen live aus n8n, die Tests starten manuell über den Workflow „Workflow Testen“.';\ndocument.getElementById('foot').textContent='Datenquellen: Data Tables „Testergebnisse“, „Logging Sheet“ und „Kosten“ im n8n-Workflow „Dashboard Einkaufs-Chatbot“ (Webhook). Die Seite lädt die Daten beim Öffnen und danach alle 15 Minuten neu. Zugangsschlüssel der Tests sind nicht enthalten, Fragen und Antworten sind gekürzt und maskiert. Kosten: Preise Stand 18.11.2026, Kurs 1 USD = 0,90 EUR.';\nfillPicker();showPath(null);renderAll();renderLive();\n}\nfunction load(){\nvar m=document.getElementById('loadMsg');\nfetch(new URL('einkaufs-dashboard-daten',location.href).href,{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(function(d){D=d;m.style.display='none';apply();}).catch(function(e){m.style.display='';m.className='msg alert';m.textContent='Daten konnten nicht geladen werden ('+e.message+'). Ist der n8n-Workflow „Dashboard Einkaufs-Chatbot“ veröffentlicht?';});\n}\ndocument.getElementById('per').onchange=function(){if(D)apply();};\ndocument.getElementById('runSel').onchange=function(){SEL=this.value;if(D)apply();};\ndocument.getElementById('incTest').onchange=function(){if(D)renderLive();};\ndocument.getElementById('reload').onclick=load;\n\n/* ---------- Nutzung, Dauer, Fehler, Kosten ---------- */\nfunction renderLive(){\nvar days=+document.getElementById('per').value,inc=document.getElementById('incTest').checked,cut=days?Date.now()-days*864e5:0;\nvar L=D.logs.map(function(r){return {t:new Date(r.t).getTime(),s:r.s,n:r.n,st:r.st,e:r.e||'',ms:(r.ms===null||r.ms===undefined||r.ms==='')?null:+r.ms,u:r.u||'unbekannt',x:!!r.x};}).filter(function(r){return isFinite(r.t)&&r.t>=cut&&(inc||!r.x);});\nfunction cls(r){return (r.st==='Beantwortet'||r.st==='OK')?'ok':(r.st==='Abgewiesen'||r.st==='BLOCKED'||r.st==='DENIED')?'sec':'fail';}\nvar dkeys=[],dm={};\nL.forEach(function(r){var k=dayKey(r.t);if(!dm[k]){dm[k]=[];dkeys.push(k);}dm[k].push(r);});\ndkeys.sort();if(dkeys.length>60)dkeys=dkeys.slice(-60);\nvar lab=dkeys.map(dayLabel);\n/* Testläufe */\nvar rr=RUNS.slice(0,12);\ndocument.getElementById('chRuns').innerHTML=rr.length?rr.map(function(r){\nvar p=r.rows.filter(function(x){return x.Status==='PASS';}).length,sv=r.rows.filter(function(x){return x.Status==='SERVICE_ERROR';}).length,f=r.rows.filter(function(x){return x.Status==='FAIL';}).length,t=r.rows.length;\nreturn '<div class=\"runrow\"><div class=\"rl\">'+fmtDT(r.t)+'</div><div class=\"bar\">'+seg(p,'var(--ok)','richtig',false)+seg(f,'var(--bad)','falsch',false)+seg(sv,'var(--warn)','Dienstausfall',true)+'</div><div class=\"rt\"><b>'+p+' von '+t+'</b> richtig ('+Math.round(p/t*100)+' %)'+(f?', '+f+' falsch':'')+(sv?', '+sv+' Dienstausfall':'')+'</div></div>';}).join('')+'<div class=\"keys\"><span><i style=\"background:var(--ok)\"></i>richtig</span><span><i style=\"background:var(--bad)\"></i>falsch</span><span><i style=\"background:var(--warn)\"></i>Dienstausfall (KI-Dienst nicht erreichbar)</span></div>':'<p class=\"msg\">Noch kein Testlauf vorhanden.</p>';\n/* Nutzung */\nvar tot=L.length,okN=L.filter(function(r){return cls(r)==='ok';}).length,failN=L.filter(function(r){return cls(r)==='fail';}).length,secN=L.filter(function(r){return cls(r)==='sec';}).length;\nvar us={};L.forEach(function(r){us[r.u]=us[r.u]||{n:0,f:0};us[r.u].n++;if(cls(r)==='fail')us[r.u].f++;});\nvar ans=L.filter(function(r){return r.s==='Answer'&&r.ms!==null&&r.ms>0;}).map(function(r){return r.ms;});\nvar med=pctl(ans,0.5),p95=pctl(ans,0.95);\nfunction kpi(l,v,d){return '<div class=\"kpi\"><div class=\"l\">'+l+'</div><div class=\"v\">'+v+'</div><div class=\"d\">'+d+'</div></div>';}\ndocument.getElementById('uk').innerHTML=kpi('Anfragen',de(tot),days?'in den letzten '+days+' Tagen':'insgesamt')+kpi('Aktive Benutzer',de(Object.keys(us).length),'verschiedene UserIds')+kpi('Ohne Fehler',tot?de((okN+secN)/tot*100,1)+' %':'–',de(okN)+' beantwortet, '+de(secN)+' abgewiesen, '+de(failN)+' Fehler')+kpi('Median-Antwortzeit',secs(med),'95 % unter '+secs(p95));\nfunction stk(o,k,sc){return '<div style=\"display:flex;width:'+Math.max(4,Math.round(o.n/sc*100))+'%\">'+seg(o.ok,'var(--ok)','beantwortet',false)+seg(o.sec,'var(--warn)','abgewiesen',true)+seg(o.fail,'var(--bad)','Fehler',false)+'</div>';}\nfunction txt(o){var p=[];if(o.ok)p.push(o.ok+' beantwortet');if(o.sec)p.push(o.sec+' abgewiesen');if(o.fail)p.push(o.fail+' Fehler');return '<b>'+o.n+' '+(o.n===1?'Anfrage':'Anfragen')+'</b>: '+p.join(', ');}\nfunction cnt(rows){var o={n:rows.length,ok:0,sec:0,fail:0};rows.forEach(function(r){o[cls(r)]++;});return o;}\nvar dRows=dkeys.slice().reverse().slice(0,14).map(function(k){return {k:k,o:cnt(dm[k])};});\nvar dMax=Math.max.apply(null,dRows.map(function(x){return x.o.n;}).concat([1]));\ndocument.getElementById('chDay').innerHTML=dRows.length?dRows.map(function(x){return '<div class=\"runrow\"><div class=\"rl\">'+dayLabel(x.k)+'</div><div class=\"bar\">'+stk(x.o,x.k,dMax)+'</div><div class=\"rt\">'+txt(x.o)+'</div></div>';}).join(''):'<p class=\"msg\">Keine Daten im gew\\u00e4hlten Zeitraum.</p>';\ndocument.getElementById('keyDay').innerHTML='<span><i style=\"background:var(--ok)\"></i>beantwortet</span><span><i style=\"background:var(--warn)\"></i>abgewiesen (gewollt)</span><span><i style=\"background:var(--bad)\"></i>Fehler</span>';\nvar uRows=Object.keys(us).map(function(u){return {u:u,o:cnt(L.filter(function(r){return r.u===u;}))};}).sort(function(a,b){return b.o.n-a.o.n;}).slice(0,10);\nvar uMax=Math.max.apply(null,uRows.map(function(x){return x.o.n;}).concat([1]));\ndocument.getElementById('users').innerHTML=uRows.length?uRows.map(function(x){return '<div class=\"runrow\"><div class=\"rl\">'+(x.u==='unbekannt'?'unbekannt':x.u)+'</div><div class=\"bar\">'+stk(x.o,x.u,uMax)+'</div><div class=\"rt\">'+txt(x.o)+'</div></div>';}).join('')+(us['unbekannt']?'<p class=\"msg\">„unbekannt“: Zu diesen Anfragen wurde keine UserId gespeichert (z. B. Testanfragen oder noch keine Anmeldung/Auth im Workflow).</p>':''):'<p class=\"msg\">Keine Daten.</p>';\n/* Dauer */\nvar dm2=dkeys.filter(function(k){return dm[k].some(function(r){return r.s==='Answer'&&r.ms>0;});});\nfunction dayAns(k){return dm[k].filter(function(r){return r.s==='Answer'&&r.ms>0;}).map(function(r){return r.ms;});}\ndocument.getElementById('chLat').innerHTML=chart({labels:dm2.map(dayLabel),mode:'group',fy:function(v){return de(v/1000,v<5000?1:0)+' s';},fv:function(v){return secs(v);},series:[\n{n:'Median',c:'var(--agent)',v:dm2.map(function(k){return pctl(dayAns(k),0.5);})},{n:'95 %',c:'var(--llm)',v:dm2.map(function(k){return pctl(dayAns(k),0.95);})}]});\ndocument.getElementById('keyLat').innerHTML=keys([{n:'Median',c:'var(--agent)'},{n:'95 % der Anfragen sind schneller',c:'var(--llm)'}]);\nvar edges=[2000,5000,10000,20000,40000,Infinity],bl=['unter 2 s','2–5 s','5–10 s','10–20 s','20–40 s','über 40 s'],hc=[0,0,0,0,0,0];\nans.forEach(function(ms){for(var i=0;i<edges.length;i++){if(ms<edges[i]){hc[i]++;break;}}});\ndocument.getElementById('hist').innerHTML=ans.length?chart({labels:bl,mode:'group',series:[{n:'Anfragen',c:'var(--agent)',v:hc}]}):'<p class=\"msg\">Noch keine beantworteten Anfragen im Zeitraum.</p>';\n/* Dauer pro Stufe und letzte Anfragen */\nvar LA=D.logs.filter(function(r){return +r.ms>0;});\nvar grp={};LA.forEach(function(r){var k=r.s+' \\u00b7 '+r.st;(grp[k]=grp[k]||[]).push(+r.ms);});\nvar gk=Object.keys(grp).sort(function(x,y){return pctl(grp[y],0.5)-pctl(grp[x],0.5);});\nvar mxMs=Math.max.apply(null,LA.map(function(r){return +r.ms;}).concat([1]));\nvar lh='';\nif(!LA.length){lh='<p class=\"msg\">Noch keine Messwerte vorhanden.</p>';}else{\nlh='<h3 class=\"h3\" style=\"margin-top:18px\">Dauer je Stufe und Ergebnis (alle Anfragen, auch Testanfragen)</h3><div class=\"scroll\"><table class=\"tbl\"><tr><th>Stufe &middot; Ergebnis</th><th class=\"n\">Anzahl</th><th class=\"n\">Median</th><th class=\"n\">95 %</th><th class=\"n\">Schnellste</th><th class=\"n\">Langsamste</th><th>Median im Vergleich</th></tr>'+gk.map(function(k){var v=grp[k],md=pctl(v,0.5);return '<tr><td>'+k+'</td><td class=\"n\">'+v.length+'</td><td class=\"n\">'+secs(md)+'</td><td class=\"n\">'+secs(pctl(v,0.95))+'</td><td class=\"n\">'+secs(Math.min.apply(null,v))+'</td><td class=\"n\">'+secs(Math.max.apply(null,v))+'</td><td><div style=\"height:10px;border-radius:5px;background:var(--agent);width:'+Math.max(2,Math.round(md/mxMs*100))+'%\"></div></td></tr>';}).join('')+'</table></div>';\nvar last=LA.slice().sort(function(x,y){return new Date(y.t)-new Date(x.t);}).slice(0,15);\nlh+='<h3 class=\"h3\" style=\"margin-top:18px\">Die letzten '+last.length+' Anfragen einzeln</h3><div class=\"why\"><b>So liest du es:</b> Jede Zeile ist eine Anfrage. Je l&auml;nger der Balken, desto l&auml;nger hat sie gedauert. Gr&uuml;n = beantwortet, blau = gewollt abgewiesen, rot = technischer Fehler (zum Beispiel Gemini nicht erreichbar).</div>'+last.map(function(r){var c=cls({st:r.st});return '<div class=\"runrow\"><div class=\"rl\">'+fmtDT(new Date(r.t).getTime())+'</div><div class=\"bar\" style=\"background:var(--panel2)\"><span class=\"seg\" style=\"flex:none;min-width:0;width:'+Math.max(1,Math.round(+r.ms/mxMs*100))+'%;background:'+(c==='ok'?'var(--ok)':c==='sec'?'#3b82f6':'var(--bad)')+'\"></span></div><div class=\"rt\"><b>'+secs(+r.ms)+'</b> &ndash; '+r.s+' &middot; '+r.st+(r.x?' (Test)':'')+'</div></div>';}).join('');}\ndocument.getElementById('latStages').innerHTML=lh;\n/* Fehler-Ranking */\nvar st={};Object.keys(QN).forEach(function(s){st[s]={s:s,n:0,f:0,b:0,f24:0,last:0};});\nvar now=Date.now();\nL.forEach(function(r){var o=st[r.s]=st[r.s]||{s:r.s,n:0,f:0,b:0,f24:0,last:0};o.n++;var c=cls(r);if(c==='fail'){o.f++;if(now-r.t<864e5)o.f24++;if(r.t>o.last)o.last=r.t;}else if(c==='sec')o.b++;});\nvar rows=Object.keys(st).map(function(k){return st[k];}).sort(function(a,b){return b.f-a.f||b.f24-a.f24;});\nvar worst=rows[0];\ndocument.getElementById('failHead').innerHTML=tot?(worst&&worst.f>0?'Aktuell größtes Problem: <b>'+esc(QN[worst.s]||worst.s)+'</b> mit '+worst.f+' Fehlern im Zeitraum ('+worst.f24+' in den letzten 24 Stunden).':'Im gewählten Zeitraum gab es keine Fehler. '):'';\ndocument.getElementById('failTable').innerHTML='<tr><th>Rang</th><th>Stufe</th><th class=\"n\">Einträge</th><th class=\"n\">Fehler</th><th>Fehlerrate</th><th class=\"n\">Abgewiesen (gewollt)</th><th class=\"n\">Fehler letzte 24 h</th><th>Letzter Fehler</th><th>Bewertung</th></tr>'+rows.map(function(o,i){\nvar rate=tot?o.f/tot:0,col=o.f===0?'var(--ok)':rate>=0.1?'var(--bad)':rate>=0.03?'var(--warn)':'var(--ok)',txt=o.f===0?'in Ordnung':rate>=0.1?'Problem':rate>=0.03?'beobachten':'gering';\nreturn '<tr><td>'+(i+1)+'</td><td><span class=\"tag\" style=\"color:'+(SC[o.s]||'var(--out)')+'\">'+esc(QN[o.s]||o.s)+'</span></td><td class=\"n\">'+o.n+'</td><td class=\"n\"><b>'+o.f+'</b></td><td><div style=\"display:flex;gap:8px;align-items:center\"><div class=\"bar\" style=\"flex:1\"><i style=\"width:'+Math.min(100,rate*100*4)+'%;background:'+col+'\"></i></div><span style=\"min-width:52px;text-align:right\">'+de(rate*100,1)+' %</span></div></td><td class=\"n\">'+o.b+'</td><td class=\"n\">'+o.f24+'</td><td class=\"ans\">'+(o.last?fmtDT(o.last):'–')+'</td><td><span class=\"pill\" style=\"background:'+col+'\">'+txt+'</span></td></tr>';}).join('');\nvar stages=Object.keys(QN);\ndocument.getElementById('chErr').innerHTML=chart({labels:lab,mode:'stack',series:stages.map(function(s){return {n:QN[s],c:SC[s],v:dkeys.map(function(k){return dm[k].filter(function(r){return r.s===s&&cls(r)==='fail';}).length;})};})});\ndocument.getElementById('keyErr').innerHTML=keys(stages.map(function(s){return {n:QN[s],c:SC[s]};}));\nvar em={};L.filter(function(r){return cls(r)==='fail';}).forEach(function(r){var k=(QN[r.s]||r.s)+': '+(r.e?r.e.slice(0,110):'(ohne Text)');em[k]=(em[k]||0)+1;});\nvar el=Object.keys(em).sort(function(a,b){return em[b]-em[a];}).slice(0,6);\ndocument.getElementById('errMsgs').innerHTML=el.length?el.map(function(k){return '<div class=\"finding\" style=\"--c:var(--bad)\"><b>'+em[k]+' ×</b>'+esc(k)+'</div>';}).join(''):'<p class=\"msg\">Keine Fehlermeldungen im Zeitraum.</p>';\n/* Kosten */\nvar cutD=days?dayKey(cut):'';\nvar K=D.kosten.filter(function(r){return !cutD||String(r.Datum)>=cutD;}).sort(function(a,b){return a.Datum<b.Datum?-1:1;});\nvar sEur=0,sUsd=0,sTok=0,sEx=0;K.forEach(function(r){sEur+=+r.CostEur||0;sUsd+=+r.CostUsd||0;sTok+=(+r.InputTokens||0)+(+r.OutputTokens||0);sEx+=+r.Ausfuehrungen||0;});\ndocument.getElementById('ck').innerHTML=K.length?kpi('Kosten im Zeitraum',de(sEur,2)+' €',de(sUsd,2)+' USD')+kpi('Tokens',de(sTok),'Eingabe und Ausgabe zusammen')+kpi('Ausführungen',de(sEx),'Chatbot-Läufe inkl. Tests')+kpi('Kosten pro Ausführung',sEx?de(sEur/sEx*100,2)+' Cent':'–',sEx?de(sTok/sEx)+' Tokens im Schnitt':''):'<p class=\"msg\" style=\"grid-column:1/-1\">Noch keine Kostendaten. Der Workflow „Kosten“ bucht sie automatisch nach jedem Chatbot-Lauf.</p>';\ndocument.getElementById('chCost').innerHTML=chart({labels:K.slice(-60).map(function(r){return dayLabel(String(r.Datum));}),mode:'group',fy:function(v){return de(v,v<0.1?3:2)+' €';},fv:function(v){return de(v,4)+' €';},series:[{n:'Kosten',c:'var(--llm)',v:K.slice(-60).map(function(r){return +r.CostEur||0;})}]});\nvar nd={};K.forEach(function(r){var a=[];try{a=JSON.parse(r.ProNodeJson||'[]');}catch(e){}a.forEach(function(x){var lb=MR[x.node]||x.node;var o=nd[lb]=nd[lb]||{c:0,t:0,u:0};o.c+=x.aufrufe||0;o.t+=(x.input||0)+(x.output||0);o.u+=x.usd||0;});});\nvar fx=sUsd?sEur/sUsd:0.9,nl=Object.keys(nd).sort(function(a,b){return nd[b].u-nd[a].u;}),nmax=nl.length?nd[nl[0]].u:1;\ndocument.getElementById('costNodes').innerHTML=nl.length?'<tr><th>Baustein</th><th class=\"n\">Aufrufe</th><th class=\"n\">Tokens</th><th>Kosten</th></tr>'+nl.map(function(k){var o=nd[k];return '<tr><td>'+esc(MR[k]||k)+'</td><td class=\"n\">'+o.c+'</td><td class=\"n\">'+de(o.t)+'</td><td><div style=\"display:flex;gap:8px;align-items:center\"><div class=\"bar\" style=\"flex:1\"><i style=\"width:'+(nmax?o.u/nmax*100:0)+'%;background:var(--llm)\"></i></div><span style=\"min-width:70px;text-align:right\">'+de(o.u*fx,4)+' €</span></div></td></tr>';}).join(''):'<tr><td class=\"ans\">Keine Daten.</td></tr>';\ndocument.getElementById('costNote').textContent='Preise je Modell wie im Workflow „Kosten“ (z. B. 0,30 USD je 1 Mio. Eingabe-Tokens und 2,50 USD je 1 Mio. Ausgabe-Tokens). Nicht enthalten: Embeddings (Qdrant-Suche), Websuche des Rechen-Agenten und Aufrufe ohne Tokenangabe (z. B. bei Fehlern).';\n}\nload();\nsetInterval(load,15*60*1000);\n\n</script>\n</body>\n</html>\n",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              },
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        272,
+        0
+      ],
+      "id": "fde5c0fd-abab-4ddf-8824-cf45c62fc3db",
+      "name": "Seite ausliefern"
+    },
+    {
+      "parameters": {
+        "path": "einkaufs-dashboard-daten",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -208,
+        352
+      ],
+      "id": "e5f91aaf-2e40-4433-9a9a-fa479a15037f",
+      "name": "Dashboard-Daten (GET)",
+      "webhookId": "b71a8268-3fb4-4040-b2b4-bf9aad2fb2d9"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "mHahc2n1bhNkEuqk",
+          "mode": "list",
+          "cachedResultName": "Testergebnisse"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": []
+        },
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        352,
+        368
+      ],
+      "id": "8fde35e7-0f4b-4483-8f69-4647bace1ac9",
+      "name": "Testergebnisse holen",
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "jGsiWCzTCSs2tIc5",
+          "mode": "list",
+          "cachedResultName": "Logging Sheet"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": []
+        },
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        512,
+        368
+      ],
+      "id": "f7f08446-abf9-4a89-8c1a-099bcc4a1607",
+      "name": "Logging Sheet holen",
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "pnuAs0MI5O8y1yBw",
+          "mode": "list",
+          "cachedResultName": "Kosten"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": []
+        },
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        688,
+        352
+      ],
+      "id": "6559f796-b016-4a51-a54c-392ca996792e",
+      "name": "Kosten holen",
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Alle Daten fuer das Dashboard als eine JSON-Antwort zusammenstellen\nconst rows = (name) => $(name).all().map((i) => i.json).filter((r) => r && r.id !== undefined);\nconst tests = rows('Testergebnisse holen');\nconst logs = rows('Logging Sheet holen');\nconst kosten = rows('Kosten holen');\nconst rollen = {};\nrows('Benutzer Rollen holen').forEach((u) => { if (u.username) rollen[String(u.username)] = String(u.role || ''); });\nconst laeufe = rows('Kosten Läufe holen');\n// Zu jedem Ausfall-Test herausfinden, in welcher Stufe der Fehler passierte (ueber die SessionId im Logging Sheet)\nconst errBySid = {};\nlogs.forEach((l) => { if (l.SessionId && l.Source !== 'Test' && l.Status === 'ERROR') errBySid[l.SessionId] = l.Source; });\nconst t2 = tests.map((t) => ({\n  RunId: t.RunId, Timestamp: t.Timestamp || t.createdAt, Test: t.Test, Frage: t.Frage, Soll: t.Soll, Ist: t.Ist,\n  Status: t.Status, Antwort: t.Antwort, Dauer_ms: t.Dauer_ms, Quelle: errBySid[t.SessionId] || '',\n}));\n// Log-Zeilen ohne Frage- und Antworttext (Datenschutz), Testverkehr (SessionId beginnt mit test-) markieren\nconst l2 = logs.filter((l) => l.Source && l.Source !== 'Test').map((l) => ({\n  t: l.Timestamp || l.createdAt, s: l.Source, n: l.Node, st: l.Status, e: String(l.ErrorMessage || '').slice(0, 160),\n  ms: l.Latency_ms, u: l.UserId, fb: String(l.Feedback || ''), x: String(l.SessionId || '').startsWith('test-') ? 1 : 0,\n}));\nconst k2 = kosten.map((k) => ({ Datum: k.Datum, Ausfuehrungen: k.Ausfuehrungen, Aufrufe: k.Aufrufe, InputTokens: k.InputTokens, OutputTokens: k.OutputTokens, CostUsd: k.CostUsd, CostEur: k.CostEur, ProNodeJson: k.ProNodeJson }));\n// Kosten je Chatbot-Lauf (fuer Zeitraum-Auswahl und Letzter Lauf)\nconst kl2 = laeufe.map((k) => ({ Zeitpunkt: k.Zeitpunkt || k.createdAt, Datum: k.Datum, Aufrufe: k.Aufrufe, InputTokens: k.InputTokens, OutputTokens: k.OutputTokens, CostUsd: k.CostUsd, CostEur: k.CostEur, ProNodeJson: k.ProNodeJson }));\nreturn [{ json: { generated: new Date().toISOString(), role: $('Auth: Prüfung').first().json.role, tests: ($('Auth: Prüfung').first().json.role === 'admin' ? t2 : []), logs: l2, kosten: k2, kostenLaeufe: kl2, rollen } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        992,
+        368
+      ],
+      "id": "8ab6e0e4-73e0-452d-9391-836302d119c7",
+      "name": "Daten zusammenstellen"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1232,
+        368
+      ],
+      "id": "809d9c57-664b-436c-ae92-556ff06ea0ca",
+      "name": "Daten ausliefern"
+    },
+    {
+      "parameters": {
+        "content": "## Dashboard Einkaufs-Chatbot\n\nSeite: .../webhook/einkaufs-dashboard\nDaten (JSON): .../webhook/einkaufs-dashboard-daten\n\nDie Seite lädt beim Öffnen die Daten aus den Data Tables Testergebnisse, Logging Sheet und Kosten. Die Tabellen füllt der Tagesbericht-Workflow (Tests + Kosten, 06:00) und der Chatbot selbst (Logging Sheet).\n\nOhne Anmeldung erreichbar: nur lokal nutzen oder vor einer Veröffentlichung absichern.",
+        "height": 220,
+        "width": 480
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -304
+      ],
+      "id": "df206c21-e92b-40a9-aabb-54f1d84baccd",
+      "name": "Hinweis"
+    },
+    {
+      "parameters": {
+        "content": "**1 Seite aufrufen**\nWebhook: Der Browser öffnet /einkaufs-dashboard.",
+        "height": 120,
+        "width": 200,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -48,
+        112
+      ],
+      "id": "48d766f7-d6d9-41f6-ab5e-2f8ba6fdfac0",
+      "name": "Erklärung 1"
+    },
+    {
+      "parameters": {
+        "content": "**2 HTML senden**\nAntwortet mit der fertigen Dashboard-Seite (HTML, CSS, JS).",
+        "height": 120,
+        "width": 200,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        208,
+        112
+      ],
+      "id": "bc215425-d203-492d-9e2e-11496d075414",
+      "name": "Erklärung 2"
+    },
+    {
+      "parameters": {
+        "content": "**3 Daten anfragen**\nWebhook: Die Seite holt hier ihre Zahlen (/einkaufs-dashboard-daten).",
+        "height": 136,
+        "width": 200,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        480
+      ],
+      "id": "d57bece5-453d-433f-9f21-9a9eb7bac2c8",
+      "name": "Erklärung 3"
+    },
+    {
+      "parameters": {
+        "content": "**4 Tests laden**\nLiest die Tabelle Testergebnisse.",
+        "height": 136,
+        "width": 200,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        320,
+        256
+      ],
+      "id": "4232730e-bbb8-4e58-aeac-57f948a30a78",
+      "name": "Erklärung 4"
+    },
+    {
+      "parameters": {
+        "content": "**5 Logs laden**\nLiest alle Zeilen aus dem Logging Sheet.",
+        "height": 120,
+        "width": 200,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        448,
+        480
+      ],
+      "id": "9d1266ce-0907-4426-b9bd-71c73c2d2e3f",
+      "name": "Erklärung 5"
+    },
+    {
+      "parameters": {
+        "content": "**6 Kosten laden**\nLiest die Tabelle Kosten.",
+        "height": 120,
+        "width": 200,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        688,
+        480
+      ],
+      "id": "0798b85b-e9f0-4735-bb35-6a6602761a76",
+      "name": "Erklärung 6"
+    },
+    {
+      "parameters": {
+        "content": "**7 Bündeln**\nBaut aus Tests, Logs und Kosten ein JSON.",
+        "height": 120,
+        "width": 200,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        928,
+        480
+      ],
+      "id": "ec7a172a-6142-4256-bf65-af836d72097b",
+      "name": "Erklärung 7"
+    },
+    {
+      "parameters": {
+        "content": "**8 JSON senden**\nSchickt das JSON an die Seite. Die Diagramme entstehen im Browser.",
+        "height": 136,
+        "width": 200,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1168,
+        480
+      ],
+      "id": "e5f27a6e-4e4d-400d-b9df-bb6026b2734a",
+      "name": "Erklärung 8"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "mm4AgSfMlCNhhXu0",
+          "mode": "list",
+          "cachedResultName": "Kosten Läufe"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": []
+        },
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        688
+      ],
+      "id": "6f7f18ab-8ab8-4991-b0d0-ceb8fdcabff0",
+      "name": "Kosten Läufe holen",
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const hd = $json.headers || {};\nreturn [{ json: { authorization: hd.authorization || hd.Authorization || '', roles: 'leitung,admin', source: 'Statistik' } }];"
+      },
+      "id": "ad1",
+      "name": "Auth Eingabe",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -48,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "8duXKRyTUsmwRdtc",
+          "mode": "list",
+          "cachedResultName": "Einkaufs-Chatbot Auth-Prüfung (Sub-Workflow)"
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "ad2",
+      "name": "Auth: Prüfung",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        80,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "ad3",
+      "name": "Auth ok?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        208,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, message: \"Anmeldung erforderlich oder abgelaufen\" }) }}",
+        "options": {
+          "responseCode": 401,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              }
+            ]
+          }
+        }
+      },
+      "id": "ad4",
+      "name": "Auth Antwort 401",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        336,
+        624
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "0uYwgtuqCrAY0Xp5",
+          "mode": "list",
+          "cachedResultName": "Benutzer Einkauf MCP chat bot",
+          "cachedResultUrl": "/projects/MCoIe4Weh64boiG7/datatables/0uYwgtuqCrAY0Xp5"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": []
+        },
+        "returnAll": true
+      },
+      "id": "br1",
+      "name": "Benutzer Rollen holen",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        896,
+        688
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "content": "**Benutzer Rollen holen**\nLiest die Tabelle Benutzer, aber nur Name und Rolle werden weitergegeben (nie das Passwort). Damit zählt die Statistik Anfragen je Rolle.",
+        "height": 150,
+        "width": 260,
+        "color": 7
+      },
+      "id": "br2",
+      "name": "Erklärung Rollen",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        880,
+        816
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Dashboard-Seite (GET)": {
+      "main": [
+        [
+          {
+            "node": "Seite ausliefern",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dashboard-Daten (GET)": {
+      "main": [
+        [
+          {
+            "node": "Auth Eingabe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Testergebnisse holen": {
+      "main": [
+        [
+          {
+            "node": "Logging Sheet holen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Logging Sheet holen": {
+      "main": [
+        [
+          {
+            "node": "Kosten holen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kosten holen": {
+      "main": [
+        [
+          {
+            "node": "Kosten Läufe holen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daten zusammenstellen": {
+      "main": [
+        [
+          {
+            "node": "Daten ausliefern",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kosten Läufe holen": {
+      "main": [
+        [
+          {
+            "node": "Benutzer Rollen holen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auth Eingabe": {
+      "main": [
+        [
+          {
+            "node": "Auth: Prüfung",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auth: Prüfung": {
+      "main": [
+        [
+          {
+            "node": "Auth ok?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auth ok?": {
+      "main": [
+        [
+          {
+            "node": "Testergebnisse holen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Auth Antwort 401",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Benutzer Rollen holen": {
+      "main": [
+        [
+          {
+            "node": "Daten zusammenstellen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "04ce44cb-bfca-49a5-aa28-9d06fdbb85f5",
+  "meta": {
+    "instanceId": "83fc5fe47ffe6f07c78888dafe1998e205fb038f05edd7bdfb8c48ed90e4dcdb"
+  },
+  "nodeGroups": [],
+  "id": "olzV2fZ9ttfrH49G",
+  "tags": []
+}

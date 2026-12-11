@@ -1,0 +1,96 @@
+# Einkaufs-Chatbot: KI-Assistent für den Einkauf
+
+IHK-Projekt „Agentic AI“ von Yuliia Grygorchuk, Hamburg. Der Chatbot beantwortet Fragen zu Bestellungen, Datenblättern und Wechselkursen. Gebaut mit **n8n**, **Gemini**, **Qdrant** und einem **SAP-Mock über MCP**. Prototyp mit Testdaten, kein Produktivsystem.
+
+## Problem
+
+Im Einkauf kommen täglich viele Rückfragen zu Bestellstatus, Lieferterminen und technischen Daten. Die Antworten stehen verteilt in SAP und in PDF-Datenblättern. Von Hand dauert eine Antwort etwa 10–15 Minuten. Das bindet Zeit, die für strategische Aufgaben fehlt.
+
+## Lösung
+
+Ein Chat, der Freitext versteht, in SAP **nur liest**, in Datenblättern sucht, Preise per Wechselkurs umrechnet und die Quelle in jeder Antwort nennt. An das Einkaufsteam leitet er nur nach ausdrücklichem „ja“ des Nutzers weiter. Jede Anfrage wird mit Antwortzeit, Kosten und Prüfstatus protokolliert.
+
+## Architektur
+
+```mermaid
+flowchart LR
+  U[Nutzer im Chat] --> W[Webhook]
+  W --> A[Auth-Prüfung<br/>Sub-Workflow, Token + Rolle]
+  A -->|ungültig| E401[401 + Log]
+  A -->|gültig| D[Deny List<br/>feste Regeln]
+  D --> G[Guardrails<br/>Gemini: Themen-Check]
+  G -->|abgewiesen| R[Antwort + Log]
+  G -->|erlaubt| O[Orchestrator<br/>Gemini + Memory]
+  O --> B[Agent Bestellung und Datenblatt]
+  O --> K[Agent Kurs und Rechner]
+  O --> M[Gmail: Weiterleitung nur nach ja]
+  B --> S[(SAP-Mock per MCP)]
+  B --> Q[(Qdrant: Datenblätter)]
+  K --> X[Wechselkurs-Suche + Calculator]
+  O --> P[Antwort prüfen<br/>Regeln + Gemini Prüfer]
+  P --> R
+  R --> L[(Logging Sheet, Kosten)]
+  R --> U
+```
+
+Hilfsworkflows: Login (Auth), Auth-Prüfung, Dashboard, Feedback (Daumen), Kosten-Analyse, Qdrant (Datenblätter laden), Workflow Testen (23 automatische Tests).
+
+## Tool-Stack
+
+| Baustein | Aufgabe |
+|---|---|
+| n8n (lokal, Docker) | Workflows, Agenten, Data Tables |
+| Gemini (3.5 Flash-Lite, Fallback 2.5) | Orchestrator, Guardrails, Prüfer, Embeddings |
+| Qdrant | Vektorsuche in Datenblättern (Quellenangabe) |
+| MCP-Server (SAP-Mock) | lesender Zugriff auf Bestellungen |
+| Gmail (OAuth2) | Weiterleitung an das Einkaufsteam, nur nach „ja“ |
+| HTML-Chat und Dashboard | Oberfläche, Kennzahlen |
+
+## Inhalt des Repositorys
+
+| Pfad | Inhalt |
+|---|---|
+| `workflows/` | exportierte n8n-Workflows (`.json`): Haupt- und Hilfsworkflows |
+| `docs/` | IHK-Bericht (mit Business Case, Kapitel 5), Evaluationsbericht, README, Startanleitung, Verbindungsprotokoll |
+| `praesentation/` | Präsentation (HTML, im Browser öffnen) |
+| `demo/` | Demo-Video: Chat, Dashboard und Hauptworkflow in Aktion |
+| `Einkaufs-Chat-v4.html` | Chat-Oberfläche |
+
+## Import und Review in n8n
+
+1. n8n starten (z. B. `docker run -it --rm -p 5678:5678 n8nio/n8n`) und ein Konto anlegen.
+2. In n8n: **Workflows → Import from File** und die Dateien aus `workflows/` importieren. Zuerst die Hilfsworkflows (Auth-Prüfung, Login, Qdrant, Kosten, Dashboard, Feedback), dann den Hauptworkflow.
+3. Eigene Zugangsdaten anlegen: Gemini (API-Key), Qdrant, optional Gmail (OAuth2). **Im Repository sind keine Zugangsdaten.** Die Empfängeradresse im Gmail-Node (`einkaufsteam@example.com`) ist ein Platzhalter.
+4. Die Data Tables (Benutzer, Logging Sheet, Kosten, Kosten Läufe, Testergebnisse) laut `docs/Startanleitung Einkaufs-Chatbot.docx` anlegen und die Datenblätter über den Workflow „Qdrant“ laden.
+5. Review: Hauptworkflow öffnen, den Webhook testen (Chat-Oberfläche `Einkaufs-Chat-v4.html`), danach im Reiter **Executions** Eingabe, Ablauf und Antwort ansehen. Der Workflow „Workflow Testen“ führt die 23 Testfragen aus.
+
+## Nachweis der Ausführung
+
+Das Video in `demo/` zeigt eine Frage im Chat, die Ausführung im Hauptworkflow, die Antwort mit Quelle und das Dashboard.
+
+## Ergebnisse der Evaluation (Stand 11.12.2026)
+
+| Kriterium | Ziel | Ergebnis |
+|---|---|---|
+| Testset (K1) | alle Tests bestehen | 23 Testfälle, nach Wiederholung der offenen Fälle alle bestanden. Ein sauberer Gesamtlauf steht noch aus. |
+| Antwortzeit (K2) | Median unter 10 s | **12,6 s** (Median von 96 Antworten), **Ziel verfehlt** |
+| Kosten je Lauf (K3) | unter 0,2 Cent | Median **0,18 Cent**, Mittel 0,23 Cent (158 Läufe) |
+| Keine Kundendaten im Log (K4), keine Weiterleitung ohne „ja“ (K5) | ja | erreicht |
+| K6 bis K8 | Nutzerzufriedenheit, Quellen | siehe Evaluationsbericht; K6 und K7 mit echten Nutzern offen |
+| ROI im ersten Jahr (K9) | über 4,7 | **geschätzt**: 3,3 bei 30 % bis 13,2 bei 100 % Übernahme. Ziel ab etwa 40 % Übernahme. Der Nutzen ist nicht gemessen. |
+
+Einzelheiten: `docs/Evaluationsbericht Einkaufs-Chatbot.docx` und `docs/IHK Bericht Einkaufs-Chatbot.docx`.
+
+## Bekannte Grenzen
+
+- Prototyp, lokal in Docker. Voraussetzung für einen Pilot ist der Umzug auf einen Unternehmensserver.
+- SAP ist ein **Mock**. Das Testsystem nutzt Klartext-Passwörter (vor dem Betrieb hashen, Token-Geheimnis erneuern).
+- Antwortzeit über dem Ziel, starke Streuung (90 % der Antworten unter 36,8 s).
+- Der Themen-Check (Guardrails) ist zu streng und blockiert vereinzelt korrekte Fragen mit kurzem Produktcode.
+- Externe Dienste (Gemini, Gmail) fallen zeitweise aus. Der Test zeigt das als SERVICE_ERROR.
+- Die Wirtschaftlichkeit beruht auf Annahmen (8 Einkäufer, 8 Fragen je Tag, 15 Min. je Frage, 25 € je Std.).
+- Die Datenblätter (PDF) der Hersteller sind nicht im Repository.
+
+## Hinweis
+
+Projektarbeit für die IHK-Prüfung. Alle Daten sind Testdaten, es sind keine echten Kunden- oder Bestelldaten enthalten.

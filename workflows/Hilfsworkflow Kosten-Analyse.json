@@ -1,0 +1,589 @@
+{
+  "name": "Kosten-Analyse: Einkaufs-Chatbot (KI)",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "executionId"
+            }
+          ]
+        }
+      },
+      "id": "a29f257f-370d-436c-9fe2-88856bc8cdac",
+      "name": "Kosten buchen (Aufruf vom Chatbot)",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        528
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 15
+      },
+      "id": "612e32ad-f37e-461f-973c-880097d82329",
+      "name": "Wait 15 s (Lauf abschließen lassen)",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        272,
+        528
+      ],
+      "webhookId": "43c03a7e-0282-4937-a28b-67196895ab4c"
+    },
+    {
+      "parameters": {
+        "resource": "execution",
+        "operation": "get",
+        "executionId": "={{ $json.executionId }}",
+        "options": {
+          "activeWorkflows": true
+        },
+        "requestOptions": {}
+      },
+      "id": "85fd3c96-6976-4928-a450-82a2b4bf8571",
+      "name": "Lauf holen",
+      "type": "n8n-nodes-base.n8n",
+      "typeVersion": 1,
+      "position": [
+        528,
+        528
+      ],
+      "credentials": {
+        "n8nApi": {
+          "id": "TATYQ7lbW6GEFM0o",
+          "name": "n8n account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// ===== Einstellungen (hier anpassen) =====\nconst USD_TO_EUR = 0.9; // Wechselkurs: 1 USD = 0,9 EUR (nicht fest, bitte bei Bedarf aktualisieren)\n// Preise in USD pro 1 Mio. Tokens (Stand 18.11.2026, Google AI Studio, Standard)\nconst P_LITE = { input: 0.30, output: 2.50 }; // gemini-3.5-flash-lite\n// gemini-3.5-flash: Preis laut Google-Preisseite (Standard, Dezember 2026)\nconst P_FLASH35 = { input: 1.50, output: 9.00 }; // gemini-3.5-flash (Google-Preisseite, Standard)\nconst P_FLASH25_LITE = { input: 0.10, output: 0.40 }; // gemini-2.5-flash-lite (Fallback Bestellung)\nconst P_FLASH = { input: 0.30, output: 2.50 }; // gemini-2.5-flash (Fallback)\n\n// ===== Alle Modell-Nodes des Chatbots =====\nconst MODELS = [\n  { node: 'Gemini Bestellung',  rolle: 'Hauptagent (Bestellungen, Datenblätter)', modell: 'gemini-3.5-flash-lite', p: P_LITE },\n  { node: 'Gemini Guardrails', rolle: 'Guardrails (Sicherheitsprüfung)',          modell: 'gemini-3.5-flash-lite', p: P_LITE },\n  { node: 'Gemini Orchestrator', rolle: 'Orchestrator',                          modell: 'gemini-3.5-flash-lite', p: P_LITE },\n  { node: 'Gemini Kurs', rolle: 'Rechen-Agent',                             modell: 'gemini-3.5-flash-lite', p: P_LITE },\n  { node: 'Gemini Prüfer', rolle: 'Antwort-Prüfer',                         modell: 'gemini-3.5-flash-lite', p: P_LITE },\n  { node: 'Fallback Bestellung',     rolle: 'Fallback Hauptagent',     modell: 'gemini-2.5-flash-lite', p: P_FLASH25_LITE },\n  { node: 'Fallback Kurs',   rolle: 'Fallback Rechen-Agent',   modell: 'gemini-2.5-flash', p: P_FLASH },\n  { node: 'Fallback Orchestrator', rolle: 'Fallback Themenerkennung', modell: 'gemini-2.5-flash-lite', p: P_FLASH25_LITE },\n];\n\nconst known = new Set(MODELS.map((m) => m.node));\nconst acc = {};\nMODELS.forEach((m) => { acc[m.node] = { calls: 0, input: 0, output: 0, noUsage: 0 }; });\nconst unknown = {};\nlet executions = 0;\nlet first = null;\nlet last = null;\n\nfunction usageOf(run) {\n  // Ein Modell-Node kann pro Lauf mehrere Einträge haben\n  const out = [];\n  const lists = (run && run.data && run.data.ai_languageModel) || [];\n  for (const list of lists) {\n    for (const entry of (list || [])) {\n      out.push(entry && entry.json ? entry.json.tokenUsage : undefined);\n    }\n  }\n  return out.length ? out : [undefined];\n}\n\nfor (const item of $input.all()) {\n  const rd = item.json.data && item.json.data.resultData && item.json.data.resultData.runData;\n  if (!rd) continue;\n  executions++;\n  const t = item.json.startedAt;\n  if (t) {\n    if (!first || t < first) first = t;\n    if (!last || t > last) last = t;\n  }\n  for (const nodeName of Object.keys(rd)) {\n    const runs = rd[nodeName] || [];\n    const isModel = known.has(nodeName) || runs.some((r) => r && r.data && r.data.ai_languageModel);\n    if (!isModel) continue;\n    const target = known.has(nodeName)\n      ? acc[nodeName]\n      : (unknown[nodeName] = unknown[nodeName] || { calls: 0, input: 0, output: 0, noUsage: 0 });\n    for (const run of runs) {\n      for (const u of usageOf(run)) {\n        target.calls++;\n        if (u) {\n          target.input += u.promptTokens || 0;\n          target.output += u.completionTokens || 0;\n        } else {\n          target.noUsage++;\n        }\n      }\n    }\n  }\n}\n\nconst r6 = (x) => Math.round(x * 1e6) / 1e6;\nconst cost = (tok, p) => (tok.input * p.input + tok.output * p.output) / 1e6;\n\nconst rows = MODELS.map((m) => {\n  const a = acc[m.node];\n  const usd = cost(a, m.p);\n  return {\n    node: m.node, rolle: m.rolle, modell: m.modell,\n    aufrufe: a.calls, ohneTokenangabe: a.noUsage,\n    inputTokens: a.input, outputTokens: a.output, tokens: a.input + a.output,\n    costUsd: r6(usd), costEur: r6(usd * USD_TO_EUR),\n  };\n});\n\n// Summe je Modell (gemini-3.5-flash-lite, gemini-2.5-flash)\nconst byModel = {};\nfor (const row of rows) {\n  const b = (byModel[row.modell] = byModel[row.modell] || { modell: row.modell, aufrufe: 0, inputTokens: 0, outputTokens: 0, costUsd: 0, costEur: 0 });\n  b.aufrufe += row.aufrufe; b.inputTokens += row.inputTokens; b.outputTokens += row.outputTokens;\n  b.costUsd += row.costUsd; b.costEur += row.costEur;\n}\nconst modelle = Object.values(byModel).map((b) => ({ ...b, costUsd: r6(b.costUsd), costEur: r6(b.costEur) }));\n\nconst sum = rows.reduce((s, r) => ({\n  aufrufe: s.aufrufe + r.aufrufe, inputTokens: s.inputTokens + r.inputTokens,\n  outputTokens: s.outputTokens + r.outputTokens, usd: s.usd + r.costUsd,\n}), { aufrufe: 0, inputTokens: 0, outputTokens: 0, usd: 0 });\n\nconst warnungen = [];\nconst unknownList = Object.keys(unknown).map((k) => ({ node: k, ...unknown[k] }));\nif (unknownList.length) warnungen.push('Modell-Nodes ohne Preis in der Liste (nicht in der Summe): ' + unknownList.map((u) => u.node).join(', '));\nconst missing = rows.reduce((s, r) => s + r.ohneTokenangabe, 0);\nif (missing) warnungen.push(missing + ' Modellaufrufe ohne Tokenangabe (z. B. wegen Fehler). Die Kosten sind dafür nicht enthalten.');\nwarnungen.push('Nicht enthalten: Embeddings (Qdrant-Suche), Websuche des Rechen-Agenten, Fehlversuche ohne Tokenangabe.');\n\nconst _d = (first ? new Date(first) : new Date()).toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });\nreturn [{ json: {\n  datum: _d,\n  zeitraum: { von: first, bis: last },\n  ausfuehrungen: executions,\n  summe: {\n    aufrufe: sum.aufrufe,\n    inputTokens: sum.inputTokens,\n    outputTokens: sum.outputTokens,\n    tokens: sum.inputTokens + sum.outputTokens,\n    costUsd: r6(sum.usd),\n    costEur: r6(sum.usd * USD_TO_EUR),\n  },\n  proAusfuehrung: executions ? { costUsd: r6(sum.usd / executions), costEur: r6(sum.usd * USD_TO_EUR / executions), tokens: Math.round((sum.inputTokens + sum.outputTokens) / executions) } : null,\n  wechselkurs: { usdZuEur: USD_TO_EUR },\n  proModell: modelle,\n  proNode: rows,\n  unbekannteModellNodes: unknownList,\n  hinweise: warnungen,\n} }];\n"
+      },
+      "id": "10ec2d06-1d58-4da1-aafc-f0df434d55cd",
+      "name": "Kosten dieses Laufs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        784,
+        528
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "pnuAs0MI5O8y1yBw",
+          "mode": "list",
+          "cachedResultName": "Kosten"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "Datum",
+              "keyValue": "={{ $json.datum }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "id": "1c783692-db55-4b05-959e-040dcb3d6eb4",
+      "name": "Tageszeile suchen",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1040,
+        528
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Addiert die Kosten dieses Chatbot-Laufs zur Tageszeile in der Tabelle Kosten\nconst n = $('Kosten dieses Laufs').first().json;\nif (!n.ausfuehrungen) return [];\nconst old = $input.first().json || {};\nconst has = !!old.Datum;\nconst r6 = (x) => Math.round(x * 1e6) / 1e6;\nlet nodes = [];\ntry { nodes = JSON.parse(old.ProNodeJson || '[]'); } catch (e) {}\nconst m = {};\nnodes.forEach((x) => { m[x.node] = { node: x.node, aufrufe: x.aufrufe || 0, input: x.input || 0, output: x.output || 0, usd: x.usd || 0 }; });\n(n.proNode || []).forEach((r) => {\n  const o = m[r.node] || (m[r.node] = { node: r.node, aufrufe: 0, input: 0, output: 0, usd: 0 });\n  o.aufrufe += r.aufrufe || 0; o.input += r.inputTokens || 0; o.output += r.outputTokens || 0; o.usd = r6(o.usd + (r.costUsd || 0));\n});\nreturn [{ json: {\n  Datum: n.datum,\n  Ausfuehrungen: (has ? Number(old.Ausfuehrungen) || 0 : 0) + n.ausfuehrungen,\n  Aufrufe: (has ? Number(old.Aufrufe) || 0 : 0) + n.summe.aufrufe,\n  InputTokens: (has ? Number(old.InputTokens) || 0 : 0) + n.summe.inputTokens,\n  OutputTokens: (has ? Number(old.OutputTokens) || 0 : 0) + n.summe.outputTokens,\n  CostUsd: r6((has ? Number(old.CostUsd) || 0 : 0) + n.summe.costUsd),\n  CostEur: r6((has ? Number(old.CostEur) || 0 : 0) + n.summe.costEur),\n  ProNodeJson: JSON.stringify(Object.values(m)),\n  Aktualisiert: new Date().toISOString(),\n} }];"
+      },
+      "id": "fb06c8d1-6319-4f87-bd1c-faeffe0d0a67",
+      "name": "Tageszeile zusammenführen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1312,
+        528
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "pnuAs0MI5O8y1yBw",
+          "mode": "list",
+          "cachedResultName": "Kosten"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "Datum",
+              "keyValue": "={{ $json.Datum }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Datum": "={{ $json.Datum }}",
+            "Ausfuehrungen": "={{ $json.Ausfuehrungen }}",
+            "Aufrufe": "={{ $json.Aufrufe }}",
+            "InputTokens": "={{ $json.InputTokens }}",
+            "OutputTokens": "={{ $json.OutputTokens }}",
+            "CostUsd": "={{ $json.CostUsd }}",
+            "CostEur": "={{ $json.CostEur }}",
+            "ProNodeJson": "={{ $json.ProNodeJson }}",
+            "Aktualisiert": "={{ $json.Aktualisiert }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Datum",
+              "displayName": "Datum",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Ausfuehrungen",
+              "displayName": "Ausfuehrungen",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Aufrufe",
+              "displayName": "Aufrufe",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "InputTokens",
+              "displayName": "InputTokens",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "OutputTokens",
+              "displayName": "OutputTokens",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "CostUsd",
+              "displayName": "CostUsd",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "CostEur",
+              "displayName": "CostEur",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "ProNodeJson",
+              "displayName": "ProNodeJson",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Aktualisiert",
+              "displayName": "Aktualisiert",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "date",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "4f19ddbf-ca08-4a25-b8c2-b90b1cc07c6d",
+      "name": "Tageszeile speichern",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1568,
+        528
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Automatische Kostenbuchung\nDer Chatbot ruft diesen Workflow nach jedem Lauf auf (ohne zu warten). Nach 15 s wird die Ausführung geladen, ihre Modellkosten berechnet und zur Tageszeile in der Tabelle **Kosten** addiert. Das Dashboard liest diese Tabelle. Ein manueller Aufruf ist nicht mehr nötig.",
+        "height": 150,
+        "width": 1000
+      },
+      "id": "b5b94869-e27b-4436-9629-a4260a758ac6",
+      "name": "Hinweis Kosten buchen",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "content": "**1 Start**\nWird am Ende vom Chatbot aufgerufen und bekommt die executionId.",
+        "height": 120,
+        "width": 220,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -64,
+        672
+      ],
+      "id": "8d67de62-0fe7-464a-8f08-b4e20a1e436c",
+      "name": "Erklärung 1"
+    },
+    {
+      "parameters": {
+        "content": "**2 Warten**\nDer Chatbot-Lauf muss fertig sein, sonst sind seine Daten nicht lesbar.",
+        "height": 136,
+        "width": 220,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        208,
+        672
+      ],
+      "id": "f006c98a-cf1d-4bac-a20d-0b02a7d17e3d",
+      "name": "Erklärung 2"
+    },
+    {
+      "parameters": {
+        "content": "**3 Lauf laden**\nHolt die kompletten Ausführungsdaten des Chatbot-Laufs (n8n-API).",
+        "height": 120,
+        "width": 220,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        464,
+        672
+      ],
+      "id": "a7812572-5ff5-4244-b406-dbb627f7f279",
+      "name": "Erklärung 3"
+    },
+    {
+      "parameters": {
+        "content": "**4 Kosten berechnen**\nZählt Tokens je Gemini-Modell und rechnet in Euro um.",
+        "height": 120,
+        "width": 220,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        720,
+        640
+      ],
+      "id": "949b04c4-15ed-44ea-b83e-cc89828a9283",
+      "name": "Erklärung 4"
+    },
+    {
+      "parameters": {
+        "content": "**5 Tag suchen**\nSucht in der Tabelle Kosten die Zeile für das heutige Datum.",
+        "height": 120,
+        "width": 220,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        992,
+        640
+      ],
+      "id": "0510aad0-5b70-4a93-9abf-3767e0900e47",
+      "name": "Erklärung 5"
+    },
+    {
+      "parameters": {
+        "content": "**6 Addieren**\nAddiert die Kosten dieses Laufs zur Tageszeile (oder legt sie neu an).",
+        "height": 120,
+        "width": 220,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1232,
+        656
+      ],
+      "id": "56fe8f62-1aca-4155-9b5e-93f7fe4d566a",
+      "name": "Erklärung 6"
+    },
+    {
+      "parameters": {
+        "content": "**7 Speichern**\nSchreibt die Tageszeile in die Tabelle Kosten (nach Datum).",
+        "height": 120,
+        "width": 220,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1504,
+        656
+      ],
+      "id": "7f5997c1-57ad-4580-80b1-3df9a7f189c0",
+      "name": "Erklärung 7"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "mm4AgSfMlCNhhXu0",
+          "mode": "list",
+          "cachedResultName": "Kosten Läufe"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Zeitpunkt": "={{ $json.zeitraum.bis || $now.toISO() }}",
+            "Datum": "={{ $json.datum }}",
+            "Aufrufe": "={{ $json.summe.aufrufe }}",
+            "InputTokens": "={{ $json.summe.inputTokens }}",
+            "OutputTokens": "={{ $json.summe.outputTokens }}",
+            "CostUsd": "={{ $json.summe.costUsd }}",
+            "CostEur": "={{ $json.summe.costEur }}",
+            "ProNodeJson": "={{ JSON.stringify($json.proNode.filter(r => r.aufrufe > 0).map(r => ({ node: r.node, aufrufe: r.aufrufe, input: r.inputTokens, output: r.outputTokens, usd: r.costUsd }))) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Zeitpunkt",
+              "displayName": "Zeitpunkt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "date",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Datum",
+              "displayName": "Datum",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Aufrufe",
+              "displayName": "Aufrufe",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "InputTokens",
+              "displayName": "InputTokens",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "OutputTokens",
+              "displayName": "OutputTokens",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "CostUsd",
+              "displayName": "CostUsd",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "CostEur",
+              "displayName": "CostEur",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "ProNodeJson",
+              "displayName": "ProNodeJson",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "c5866fab-e73d-4a83-9467-8e8bdda340ff",
+      "name": "Lauf speichern (Kosten Läufe)",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1008,
+        832
+      ],
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Kosten buchen (Aufruf vom Chatbot)": {
+      "main": [
+        [
+          {
+            "node": "Wait 15 s (Lauf abschließen lassen)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 15 s (Lauf abschließen lassen)": {
+      "main": [
+        [
+          {
+            "node": "Lauf holen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lauf holen": {
+      "main": [
+        [
+          {
+            "node": "Kosten dieses Laufs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kosten dieses Laufs": {
+      "main": [
+        [
+          {
+            "node": "Tageszeile suchen",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Lauf speichern (Kosten Läufe)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tageszeile suchen": {
+      "main": [
+        [
+          {
+            "node": "Tageszeile zusammenführen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tageszeile zusammenführen": {
+      "main": [
+        [
+          {
+            "node": "Tageszeile speichern",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "3ceffb25-2848-48e3-811f-f5a4e888411a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "83fc5fe47ffe6f07c78888dafe1998e205fb038f05edd7bdfb8c48ed90e4dcdb"
+  },
+  "nodeGroups": [],
+  "id": "RVnyZS2WYU5aIGwt",
+  "tags": []
+}

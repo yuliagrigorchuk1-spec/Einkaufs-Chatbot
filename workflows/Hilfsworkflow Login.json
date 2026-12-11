@@ -1,0 +1,534 @@
+{
+  "name": "Einkaufs-Chatbot Login (Auth)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "einkaufs-login",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "n1",
+      "name": "Login (POST)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "6066b027-2b4c-497b-9d9c-d4a4f147ff88"
+    },
+    {
+      "parameters": {
+        "jsCode": "const b = ($json.body && typeof $json.body === 'object') ? $json.body : {};\nconst username = String(b.username || '').trim().toLowerCase().slice(0, 60);\nconst password = String(b.password || '').slice(0, 200);\nreturn [{ json: { username: username || '-', password, empty: !username || !password, t0: Date.now() } }];"
+      },
+      "id": "n2",
+      "name": "Eingabe",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "0uYwgtuqCrAY0Xp5",
+          "mode": "list",
+          "cachedResultName": "Benutzer Einkauf MCP chat bot",
+          "cachedResultUrl": "/projects/MCoIe4Weh64boiG7/datatables/0uYwgtuqCrAY0Xp5"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "username",
+              "keyValue": "={{ $json.username }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "id": "n3",
+      "name": "Benutzer holen",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        0
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const p = $('Eingabe').first().json;\nconst u = $input.first().json || {};\nconst now = Date.now();\nconst EPOCH = '1970-01-01T00:00:00.000Z';\nconst MAX = 5, LOCK_MIN = 15;\nconst exists = !!(u && u.username);\nlet ok = false, reason = '', fehl = Number(u.fehlversuche) || 0;\nlet lockMs = u.gesperrt_bis ? new Date(u.gesperrt_bis).getTime() : 0;\nif (!(lockMs > 86400000)) lockMs = 0;\nlet newLock = lockMs > 0 ? new Date(lockMs).toISOString() : EPOCH;\nif (p.empty) reason = 'Eingabe unvollständig';\nelse if (!exists) reason = 'Unbekannter Benutzer';\nelse if (u.aktiv === false || u.aktiv === 'false') reason = 'Konto deaktiviert';\nelse if (lockMs > now) reason = 'Konto gesperrt bis ' + new Date(lockMs).toISOString();\nelse {\n  if (lockMs > 0 && lockMs <= now) { fehl = 0; newLock = EPOCH; }\n  if (String(u.password) === p.password) { ok = true; fehl = 0; newLock = EPOCH; }\n  else {\n    fehl += 1;\n    reason = 'Falsches Passwort (Fehlversuch ' + fehl + ' von ' + MAX + ')';\n    if (fehl >= MAX) { newLock = new Date(now + LOCK_MIN * 60000).toISOString(); reason += ' – Konto für ' + LOCK_MIN + ' Minuten gesperrt'; }\n  }\n}\nconst expSec = Math.floor(now / 1000) + 120 * 86400;\nreturn [{ json: { ok, reason, username: p.username, role: exists ? u.role : '', tv: Number(u.token_version) || 1, fehlversuche: fehl, gesperrt_bis: newLock, exp: expSec, iat: Math.floor(now / 1000), latency: now - p.t0, ts: new Date(now).toISOString() } }];"
+      },
+      "id": "n4",
+      "name": "Prüfen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "0uYwgtuqCrAY0Xp5",
+          "mode": "list",
+          "cachedResultName": "Benutzer Einkauf MCP chat bot",
+          "cachedResultUrl": "/projects/MCoIe4Weh64boiG7/datatables/0uYwgtuqCrAY0Xp5"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "username",
+              "keyValue": "={{ $('Prüfen').first().json.username }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "fehlversuche": "={{ $('Prüfen').first().json.fehlversuche }}",
+            "gesperrt_bis": "={{ $('Prüfen').first().json.gesperrt_bis }}"
+          },
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "n5",
+      "name": "Zähler speichern",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        0
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $('Prüfen').first().json.ok }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "n6",
+      "name": "Erfolg?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1104,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "useJson": true,
+        "claimsJson": "={{ JSON.stringify({ sub: $('Prüfen').first().json.username, role: $('Prüfen').first().json.role, tv: $('Prüfen').first().json.tv, iat: $('Prüfen').first().json.iat, exp: $('Prüfen').first().json.exp }) }}",
+        "options": {}
+      },
+      "id": "n7",
+      "name": "Token erstellen",
+      "type": "n8n-nodes-base.jwt",
+      "typeVersion": 1,
+      "position": [
+        1328,
+        -128
+      ],
+      "credentials": {
+        "jwtAuth": {
+          "id": "a7T7aD5qQGtW6qZ7",
+          "name": "JWT Einkaufs-Chat (Test)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, token: $json.token, role: $('Prüfen').first().json.role, username: $('Prüfen').first().json.username, expiresAt: new Date($('Prüfen').first().json.exp * 1000).toISOString() }) }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              }
+            ]
+          }
+        }
+      },
+      "id": "n8",
+      "name": "Antwort OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1552,
+        -128
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "jGsiWCzTCSs2tIc5",
+          "mode": "list",
+          "cachedResultName": "Logging Sheet",
+          "cachedResultUrl": "/projects/MCoIe4Weh64boiG7/datatables/jGsiWCzTCSs2tIc5"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{ $('Prüfen').first().json.ts }}",
+            "Source": "Auth",
+            "Node": "Login",
+            "Status": "Abgewiesen",
+            "ErrorMessage": "={{ $('Prüfen').first().json.reason }}",
+            "UserId": "={{ $('Prüfen').first().json.username }}",
+            "InputText": "Login",
+            "Response": "Anmeldung fehlgeschlagen",
+            "Latency_ms": "={{ $('Prüfen').first().json.latency }}",
+            "SessionId": "",
+            "ReviewSample": "nein"
+          },
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "n9",
+      "name": "Fehler loggen",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1328,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, message: \"Anmeldung fehlgeschlagen\" }) }}",
+        "options": {
+          "responseCode": 401,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              }
+            ]
+          }
+        }
+      },
+      "id": "n10",
+      "name": "Antwort 401",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1552,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "content": "**1 · Login (POST)**\nNimmt Benutzername und Passwort aus dem Login-Fenster entgegen. Läuft nur beim Anmelden.",
+        "height": 190,
+        "width": 200,
+        "color": 7
+      },
+      "id": "sn-login-1",
+      "name": "Erklärung 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -16,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "content": "**2 · Eingabe**\nRäumt die Eingabe auf: Leerzeichen weg, Name in Kleinbuchstaben, zu lange Werte werden gekürzt. Leere Eingaben werden markiert.",
+        "height": 238,
+        "width": 200,
+        "color": 7
+      },
+      "id": "sn-login-2",
+      "name": "Erklärung 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        224,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "content": "**3 · Benutzer holen**\nSucht das Konto mit diesem Namen in der Tabelle Benutzer. Gibt es keins, läuft der Ablauf trotzdem weiter und meldet „Unbekannter Benutzer“.",
+        "height": 222,
+        "width": 200,
+        "color": 7
+      },
+      "id": "sn-login-3",
+      "name": "Erklärung 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        432,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "content": "**4 · Prüfen**\nEntscheidet: Konto vorhanden, aktiv, nicht gesperrt, Passwort richtig? Falsches Passwort zählt als Fehlversuch, beim 5. wird das Konto 15 Minuten gesperrt.",
+        "height": 238,
+        "width": 200,
+        "color": 7
+      },
+      "id": "sn-login-4",
+      "name": "Erklärung 4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        656,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "content": "**5 · Zähler speichern**\nSchreibt Fehlversuche und Sperrzeit zurück in die Tabelle Benutzer. Bei richtigem Passwort wird der Zähler auf 0 gesetzt.",
+        "height": 222,
+        "width": 200,
+        "color": 7
+      },
+      "id": "sn-login-5",
+      "name": "Erklärung 5",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        880,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "content": "**6 · Erfolg?**\nJa (true): Token ausstellen. Nein (false): Fehler loggen und 401 senden.",
+        "height": 202,
+        "width": 200,
+        "color": 7
+      },
+      "id": "sn-login-6",
+      "name": "Erklärung 6",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1104,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "content": "**7 · Token erstellen**\nErzeugt ein signiertes JWT mit Name, Rolle und Ablaufdatum (4 Monate).",
+        "height": 110,
+        "width": 200,
+        "color": 7
+      },
+      "id": "sn-login-7",
+      "name": "Erklärung 7",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1312,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "content": "**8 · Antwort OK**\nSchickt Token und Rolle an das Login-Fenster zurück.",
+        "height": 110,
+        "width": 200,
+        "color": 7
+      },
+      "id": "sn-login-8",
+      "name": "Erklärung 8",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1536,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "content": "**9 · Fehler loggen**\nSchreibt den genauen Grund ins Logging Sheet (Quelle „Auth“, Status „Abgewiesen“). Das Passwort wird nie gespeichert.",
+        "height": 140,
+        "width": 200,
+        "color": 3
+      },
+      "id": "sn-login-9",
+      "name": "Erklärung 9",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1312,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "**10 · Antwort 401**\nSendet dem Nutzer nur „Anmeldung fehlgeschlagen“, ohne den Grund.",
+        "height": 140,
+        "width": 200,
+        "color": 3
+      },
+      "id": "sn-login-10",
+      "name": "Erklärung 10",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1536,
+        240
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Login (POST)": {
+      "main": [
+        [
+          {
+            "node": "Eingabe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Eingabe": {
+      "main": [
+        [
+          {
+            "node": "Benutzer holen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Benutzer holen": {
+      "main": [
+        [
+          {
+            "node": "Prüfen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prüfen": {
+      "main": [
+        [
+          {
+            "node": "Zähler speichern",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Zähler speichern": {
+      "main": [
+        [
+          {
+            "node": "Erfolg?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Erfolg?": {
+      "main": [
+        [
+          {
+            "node": "Token erstellen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fehler loggen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Token erstellen": {
+      "main": [
+        [
+          {
+            "node": "Antwort OK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fehler loggen": {
+      "main": [
+        [
+          {
+            "node": "Antwort 401",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "3ab30395-7a46-4763-83b6-1bab8b92c122",
+  "meta": {
+    "instanceId": "83fc5fe47ffe6f07c78888dafe1998e205fb038f05edd7bdfb8c48ed90e4dcdb"
+  },
+  "nodeGroups": [],
+  "id": "W8rDM3FdFZ1JnYlU",
+  "tags": []
+}
