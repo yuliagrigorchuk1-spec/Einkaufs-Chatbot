@@ -79,7 +79,7 @@ Das Video in `demo/` zeigt eine Frage im Chat, die Ausführung im Hauptworkflow,
 | Kosten je Lauf (K3) | unter 0,2 Cent | Median **0,18 Cent**, Mittel 0,23 Cent (158 Läufe) |
 | Keine Kundendaten im Log (K4), keine Weiterleitung ohne „ja“ (K5) | ja | erreicht |
 | K6 bis K8 | Nutzerzufriedenheit, Quellen | siehe Evaluationsbericht; K6 und K7 mit echten Nutzern offen |
-| ROI im ersten Jahr (K9) | über 4,7 | **geschätzt**: 3,3 bei 30 % bis 13,2 bei 100 % Übernahme. Ziel ab etwa 40 % Übernahme. Der Nutzen ist nicht gemessen. |
+| ROI im ersten Jahr (K9) | über 4,7 | **geschätzt**: 2,6 bei 30 % bis 11,0 bei 100 % Übernahme. Ziel ab etwa 47 % Übernahme. Der Nutzen ist nicht gemessen. |
 
 Einzelheiten: `docs/Evaluationsbericht Einkaufs-Chatbot.docx` und `docs/IHK Bericht Einkaufs-Chatbot.docx`.
 
