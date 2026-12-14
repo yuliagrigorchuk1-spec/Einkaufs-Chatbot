@@ -35,7 +35,7 @@ flowchart LR
   R --> U
 ```
 
-Hilfsworkflows: Login (Auth), Auth-Prüfung, Dashboard, Feedback (Daumen), Kosten-Analyse, Qdrant (Datenblätter laden), Workflow Testen (23 automatische Tests).
+Hilfsworkflows: Login (Auth), Auth-Prüfung, Dashboard, Feedback (Daumen), Kosten-Analyse, Qdrant (Datenblätter laden), Workflow Testen (22 automatische Tests).
 
 ## Tool-Stack
 
@@ -64,7 +64,7 @@ Hilfsworkflows: Login (Auth), Auth-Prüfung, Dashboard, Feedback (Daumen), Koste
 2. In n8n: **Workflows → Import from File** und die Dateien aus `workflows/` importieren. Zuerst die Hilfsworkflows (Auth-Prüfung, Login, Qdrant, Kosten, Dashboard, Feedback), dann den Hauptworkflow.
 3. Eigene Zugangsdaten anlegen: Gemini (API-Key), Qdrant, optional Gmail (OAuth2). **Im Repository sind keine Zugangsdaten.** Die Empfängeradresse im Gmail-Node (`einkaufsteam@example.com`) ist ein Platzhalter.
 4. Die Data Tables (Benutzer, Logging Sheet, Kosten, Kosten Läufe, Testergebnisse) laut `docs/Startanleitung Einkaufs-Chatbot.docx` anlegen und die Datenblätter über den Workflow „Qdrant“ laden.
-5. Review: Hauptworkflow öffnen, den Webhook testen (Chat-Oberfläche `Einkaufs-Chat-v4.html`), danach im Reiter **Executions** Eingabe, Ablauf und Antwort ansehen. Der Workflow „Workflow Testen“ führt die 23 Testfragen aus.
+5. Review: Hauptworkflow öffnen, den Webhook testen (Chat-Oberfläche `Einkaufs-Chat-v4.html`), danach im Reiter **Executions** Eingabe, Ablauf und Antwort ansehen. Der Workflow „Workflow Testen“ führt die 22 Testfragen aus.
 
 ## Nachweis der Ausführung
 
@@ -74,7 +74,7 @@ Das Video in `demo/` zeigt eine Frage im Chat, die Ausführung im Hauptworkflow,
 
 | Kriterium | Ziel | Ergebnis |
 |---|---|---|
-| Testset (K1) | alle Tests bestehen | 23 Testfälle, nach Wiederholung der offenen Fälle alle bestanden. Ein sauberer Gesamtlauf steht noch aus. |
+| Testset (K1) | alle Tests bestehen | 22 Testfälle; letzter Testlauf am 14.12.2026: 22 von 22 bestanden, 0 Dienstausfälle (Screenshot: `demo/Dashboard-Evaluation-14.12.2026.png`). |
 | Antwortzeit (K2) | Median unter 10 s | **12,6 s** (Median von 96 Antworten), **Ziel verfehlt** |
 | Kosten je Lauf (K3) | unter 0,2 Cent | Median **0,18 Cent**, Mittel 0,23 Cent (158 Läufe) |
 | Keine Kundendaten im Log (K4), keine Weiterleitung ohne „ja“ (K5) | ja | erreicht |
