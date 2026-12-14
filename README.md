@@ -26,7 +26,8 @@ flowchart LR
   O --> M[Gmail: Weiterleitung nur nach ja]
   B --> S[(SAP-Mock per MCP)]
   B --> Q[(Qdrant: Datenblätter)]
-  K --> X[Wechselkurs-Suche + Calculator]
+  K --> X1[Tool: Wechselkurs-Suche]
+  K --> X2[Tool: Calculator]
   O --> P[Antwort prüfen<br/>Regeln + Gemini Prüfer]
   P --> R
   R --> L[(Logging Sheet, Kosten)]
