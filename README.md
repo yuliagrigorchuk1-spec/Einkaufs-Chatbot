@@ -53,7 +53,7 @@ Hilfsworkflows: Login (Auth), Auth-Prüfung, Dashboard, Feedback (Daumen), Koste
 | Pfad | Inhalt |
 |---|---|
 | `workflows/` | exportierte n8n-Workflows (`.json`): Haupt- und Hilfsworkflows |
-| `docs/` | IHK-Bericht (mit Business Case, Kapitel 5), Evaluationsbericht, README, Startanleitung, Verbindungsprotokoll |
+| `docs/` | IHK-Bericht (Kosten und ROI in Kapitel 5), Evaluationsbericht, README, Startanleitung, Verbindungsprotokoll, Written Summary, One-page Business Case, EU AI Act und Responsible-AI-Checkliste (PDF), ROI-Rechner (xlsx) |
 | `praesentation/` | Präsentation (HTML, im Browser öffnen) |
 | `demo/` | Demo-Video: Chat, Dashboard und Hauptworkflow in Aktion |
 | `Einkaufs-Chat-v4.html` | Chat-Oberfläche |
