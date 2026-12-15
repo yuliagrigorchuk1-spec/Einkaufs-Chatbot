@@ -35,7 +35,7 @@ flowchart LR
   R --> U
 ```
 
-Hilfsworkflows: Login (Auth), Auth-Prüfung, Dashboard, Feedback (Daumen), Kosten-Analyse, Qdrant (Datenblätter laden), Workflow Testen (22 automatische Tests).
+Hilfsworkflows: Login (Auth), Auth-Prüfung, SAP-Mock (MCP-Server), Dashboard, Feedback (Daumen), Kosten-Analyse, Qdrant (Datenblätter laden), Workflow Testen (22 automatische Tests).
 
 ## Tool-Stack
 
@@ -61,7 +61,7 @@ Hilfsworkflows: Login (Auth), Auth-Prüfung, Dashboard, Feedback (Daumen), Koste
 ## Import und Review in n8n
 
 1. n8n starten (z. B. `docker run -it --rm -p 5678:5678 n8nio/n8n`) und ein Konto anlegen.
-2. In n8n: **Workflows → Import from File** und die Dateien aus `workflows/` importieren. Zuerst die Hilfsworkflows (Auth-Prüfung, Login, Qdrant, Kosten, Dashboard, Feedback), dann den Hauptworkflow.
+2. In n8n: **Workflows → Import from File** und die Dateien aus `workflows/` importieren. Zuerst die Hilfsworkflows (SAP-Mock, Auth-Prüfung, Login, Qdrant, Kosten, Dashboard, Feedback), dann den Hauptworkflow.
 3. Eigene Zugangsdaten anlegen: Gemini (API-Key), Qdrant, optional Gmail (OAuth2). **Im Repository sind keine Zugangsdaten.** Die Empfängeradresse im Gmail-Node (`einkaufsteam@example.com`) ist ein Platzhalter.
 4. Die Data Tables (Benutzer, Logging Sheet, Kosten, Kosten Läufe, Testergebnisse) laut `docs/Startanleitung Einkaufs-Chatbot.docx` anlegen und die Datenblätter über den Workflow „Qdrant“ laden.
 5. Review: Hauptworkflow öffnen, den Webhook testen (Chat-Oberfläche `Einkaufs-Chat-v4.html`), danach im Reiter **Executions** Eingabe, Ablauf und Antwort ansehen. Der Workflow „Workflow Testen“ führt die 22 Testfragen aus.
