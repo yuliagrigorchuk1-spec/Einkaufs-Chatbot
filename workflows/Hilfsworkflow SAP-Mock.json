@@ -1,0 +1,114 @@
+{
+  "name": "SAP Orders Mock MCP Server",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "sap-orders-mock"
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "e6e3e80f-d119-4c71-93cf-7c7e1357a554",
+      "name": "SAP Orders Mock MCP Server",
+      "webhookId": "d6849bb9-e54d-4b1c-813f-8a81a0f5f809"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "SAP purchase orders: look up ONE order by internal article number (format HG-XXXX, e.g. HG-1004). Returns product name, article number, ordered quantity (pieces) and delivery date (YYYY-MM-DD). Empty result = no order found.",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "aS0eUtew1s8kVJwl",
+          "mode": "id"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "artikelnummer",
+              "keyValue": "={{ $fromAI('artikelnummer','Internal article number in the format HG-XXXX, e.g. HG-1004','string') }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "type": "n8n-nodes-base.dataTableTool",
+      "typeVersion": 1,
+      "position": [
+        -208,
+        272
+      ],
+      "id": "2caefd8a-377e-402f-80aa-bdad9a7a4ca7",
+      "name": "SAP: get order by article number"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "SAP purchase orders: search orders by product name or brand (part of the name is enough, case-insensitive, e.g. Pylontech, Philips, Bosch). Returns up to 10 orders with product name, article number, ordered quantity (pieces) and delivery date (YYYY-MM-DD). Empty result = no order found.",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "aS0eUtew1s8kVJwl",
+          "mode": "id"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "produktname",
+              "condition": "ilike",
+              "keyValue": "=%{{ $fromAI('suchbegriff','Part of the product name or the brand, e.g. Philips','string') }}%"
+            }
+          ]
+        },
+        "limit": 10
+      },
+      "type": "n8n-nodes-base.dataTableTool",
+      "typeVersion": 1,
+      "position": [
+        208,
+        272
+      ],
+      "id": "5d9ebf26-de14-4242-97b4-b67ae8ee9816",
+      "name": "SAP: search orders by product name"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "SAP: get order by article number": {
+      "ai_tool": [
+        [
+          {
+            "node": "SAP Orders Mock MCP Server",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SAP: search orders by product name": {
+      "ai_tool": [
+        [
+          {
+            "node": "SAP Orders Mock MCP Server",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "0ededd9d-4e0a-4ddf-af9d-c6ea9a086e3a",
+  "nodeGroups": [],
+  "id": "oOuGVQeQHcpmpz2w",
+  "tags": []
+}
