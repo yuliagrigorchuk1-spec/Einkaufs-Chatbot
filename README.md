@@ -35,7 +35,7 @@ flowchart LR
   R --> U
 ```
 
-Hilfsworkflows: Login (Auth), Auth-Prüfung, SAP-Mock (MCP-Server), Dashboard, Feedback (Daumen), Kosten-Analyse, Qdrant (Datenblätter laden), Workflow Testen (22 automatische Tests).
+Hilfsworkflows: Login (Auth), Auth-Prüfung, SAP-Mock (MCP-Server), Dashboard, Feedback (Daumen), Kosten-Analyse, Qdrant (Datenblätter laden), Workflow Testen (22 automatische Tests). Je ein Ablaufdiagramm pro Hilfsworkflow und die Zusammenhänge stehen in [`docs/architektur/`](docs/architektur/00-Zusammenhaenge.md).
 
 ## Tool-Stack
 
@@ -53,6 +53,7 @@ Hilfsworkflows: Login (Auth), Auth-Prüfung, SAP-Mock (MCP-Server), Dashboard, F
 | Pfad | Inhalt |
 |---|---|
 | `workflows/` | exportierte n8n-Workflows (`.json`): Haupt- und Hilfsworkflows |
+| `docs/architektur/` | Ablaufdiagramm je Hilfsworkflow und Übersicht, wie die Workflows zusammenhängen |
 | `docs/` | IHK-Bericht (Kosten und ROI in Kapitel 5), Evaluationsbericht, README, Startanleitung, Verbindungsprotokoll, Written Summary, One-page Business Case, EU AI Act und Responsible-AI-Checkliste (PDF), ROI-Rechner (xlsx) |
 | `praesentation/` | Präsentation (HTML, im Browser öffnen) |
 | `demo/` | Demo-Video: Chat, Dashboard und Hauptworkflow in Aktion |
