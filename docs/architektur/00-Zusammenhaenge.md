@@ -2,11 +2,11 @@
 
 Der Einkaufs-Chatbot besteht aus **neun n8n-Workflows**: dem Hauptworkflow und acht Hilfsworkflows. Diese Seite zeigt die Zusammenhänge **in fünf kleinen Schritten**. Jede Grafik beantwortet eine Frage. Den Ablauf jedes einzelnen Workflows zeigt die Seite in der Tabelle am Ende.
 
-## 1. Überblick: Hauptworkflow und Hilfsworkflows
+## 1. Überblick: Schichten, Workflows und Tabellen
 
-![Hauptworkflow in der Mitte, Hilfsworkflows außen herum](Gesamtschema.png)
+![Architektur in Schichten](Architektur-Schichten.png)
 
-Farben: **blau** = Hauptworkflow, **grün** = Zugang für den Nutzer (Login, Feedback, Dashboard), **grau-blau** = Dienste im Hintergrund, **lila** = Tests, **gelb** = Datenbank bzw. Tabellen. Durchgezogene Pfeile = Aufruf, gestrichelte Pfeile = Daten über Tabellen (so hängt das Dashboard am Hauptworkflow).
+Die Grafik zeigt vier Schichten: Oberfläche, n8n-Workflows, Daten und KI-Dienste. Bei jedem Workflow steht, **in welche Tabelle er schreibt** (orange), bei jeder Tabelle, **wer in sie schreibt**. Das Dashboard liest alle fünf Tabellen des Chatbots. Qdrant ist keine Tabelle, sondern die Vektordatenbank für die Datenblätter.
 
 ## 2. Anmeldung und Sicherheit: Wer prüft den Nutzer?
 
