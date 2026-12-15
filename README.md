@@ -12,6 +12,8 @@ Ein Chat, der Freitext versteht, in SAP **nur liest**, in Datenblättern sucht, 
 
 ## Architektur
 
+### 1. Hauptworkflow „Einkaufs Chat Bot +MCP“
+
 ```mermaid
 flowchart LR
   U[Nutzer im Chat] --> W[Webhook]
@@ -35,7 +37,26 @@ flowchart LR
   R --> U
 ```
 
-Hilfsworkflows: Login (Auth), Auth-Prüfung, SAP-Mock (MCP-Server), Dashboard, Feedback (Daumen), Kosten-Analyse, Qdrant (Datenblätter laden), Workflow Testen (22 automatische Tests). Je ein Ablaufdiagramm pro Hilfsworkflow und die Zusammenhänge stehen in [`docs/architektur/`](docs/architektur/00-Zusammenhaenge.md).
+### 2. Hilfsworkflows
+
+Zu jedem Hilfsworkflow gibt es ein eigenes Ablaufdiagramm.
+
+| Workflow | Aufgabe | Diagramm |
+|---|---|---|
+| Login | Anmeldung, Token ausstellen | [Login](docs/architektur/01-Login.md) |
+| Auth-Prüfung | Token, Konto und Rolle prüfen | [Auth-Prüfung](docs/architektur/02-Auth-Pruefung.md) |
+| Feedback | Daumen hoch/runter speichern | [Feedback](docs/architektur/03-Feedback.md) |
+| Dashboard | Kennzahlen anzeigen | [Dashboard](docs/architektur/04-Dashboard.md) |
+| Kosten-Analyse | Kosten je Lauf buchen | [Kosten-Analyse](docs/architektur/05-Kosten-Analyse.md) |
+| Qdrant | Datenblätter laden und löschen | [Qdrant](docs/architektur/06-Qdrant.md) |
+| SAP-Mock | Bestellungen als MCP-Server (nur lesen) | [SAP-Mock](docs/architektur/07-SAP-Mock.md) |
+| Workflow Testen | 22 automatische Tests | [Workflow Testen](docs/architektur/08-Workflow-Testen.md) |
+
+### 3. Überblick: wie alles zusammenhängt
+
+![Architektur in Schichten: Oberfläche, Workflows, Daten, KI-Dienste](docs/architektur/Architektur-Schichten.png)
+
+Bei jedem Workflow steht, in welche Tabelle er schreibt. Genauer (Anmeldung, Tabellen, Tests): [Zusammenhänge der Workflows](docs/architektur/00-Zusammenhaenge.md).
 
 ## Tool-Stack
 
