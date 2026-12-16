@@ -78,7 +78,7 @@ Bei jedem Workflow steht, in welche Tabelle er schreibt. Genauer (Anmeldung, Tab
 | `docs/` | IHK-Bericht (Kosten und ROI in Kapitel 5), Evaluationsbericht, README, Startanleitung, Verbindungsprotokoll, Written Summary, One-page Business Case, EU AI Act und Responsible-AI-Checkliste (PDF), ROI-Rechner (xlsx) |
 | `praesentation/` | Präsentation (HTML, im Browser öffnen) |
 | `demo/` | Demo-Video: Chat, Dashboard und Hauptworkflow in Aktion |
-| `Einkaufs-Chat-v4.html` | Chat-Oberfläche |
+| `oberflaeche/` | Chat-Oberfläche und Dashboard (`Einkaufs-Chat-v4.html`, eine HTML-Seite) mit eigener Anleitung |
 
 ## Import und Review in n8n
 
@@ -86,7 +86,7 @@ Bei jedem Workflow steht, in welche Tabelle er schreibt. Genauer (Anmeldung, Tab
 2. In n8n: **Workflows → Import from File** und die Dateien aus `workflows/` importieren. Zuerst die Hilfsworkflows (SAP-Mock, Auth-Prüfung, Login, Qdrant, Kosten, Dashboard, Feedback), dann den Hauptworkflow.
 3. Eigene Zugangsdaten anlegen: Gemini (API-Key), Qdrant, optional Gmail (OAuth2). **Im Repository sind keine Zugangsdaten.** Die Empfängeradresse im Gmail-Node (`einkaufsteam@example.com`) ist ein Platzhalter.
 4. Die Data Tables (Benutzer, Logging Sheet, Kosten, Kosten Läufe, Testergebnisse) laut `docs/Startanleitung Einkaufs-Chatbot.docx` anlegen und die Datenblätter über den Workflow „Qdrant“ laden.
-5. Review: Hauptworkflow öffnen, den Webhook testen (Chat-Oberfläche `Einkaufs-Chat-v4.html`), danach im Reiter **Executions** Eingabe, Ablauf und Antwort ansehen. Der Workflow „Workflow Testen“ führt die 22 Testfragen aus.
+5. Review: Hauptworkflow öffnen, den Webhook testen (Chat-Oberfläche `oberflaeche/Einkaufs-Chat-v4.html`), danach im Reiter **Executions** Eingabe, Ablauf und Antwort ansehen. Der Workflow „Workflow Testen“ führt die 22 Testfragen aus.
 
 ## Nachweis der Ausführung
 
