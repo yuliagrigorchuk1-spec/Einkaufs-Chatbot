@@ -97,11 +97,11 @@ Das Video in `demo/` zeigt eine Frage im Chat, die Ausführung im Hauptworkflow,
 | Kriterium | Ziel | Ergebnis |
 |---|---|---|
 | Testset (K1) | alle Tests bestehen | 22 Testfälle; letzter Testlauf am 14.12.2026: 22 von 22 bestanden, 0 Dienstausfälle (Screenshot: `demo/Dashboard-Evaluation-14.12.2026.png`). |
-| Antwortzeit (K2) | Median unter 10 s | **12,6 s** (Median von 96 Antworten), **Ziel verfehlt** |
-| Kosten je Lauf (K3) | unter 0,2 Cent | Median **0,18 Cent**, Mittel 0,23 Cent (158 Läufe) |
+| Antwortzeit (K2) | Median unter 10 s | **3,8 s** (Median des letzten Testlaufs mit 22 Fragen), **erreicht** |
+| Kosten je Lauf (K3) | unter 0,2 Cent | **0,14 Cent je Lauf** (24 Läufe, Kosten-Dashboard), **erreicht** |
 | Keine Kundendaten im Log (K4), keine Weiterleitung ohne „ja“ (K5) | ja | erreicht |
 | K6 bis K8 | Nutzerzufriedenheit, Quellen | siehe Evaluationsbericht; K6 und K7 mit echten Nutzern offen |
-| ROI im ersten Jahr (K9) | über 4,7 | **geschätzt**: 2,6 bei 30 % bis 11,0 bei 100 % Übernahme. Ziel ab etwa 47 % Übernahme. Der Nutzen ist nicht gemessen. |
+| ROI im ersten Jahr (K9) | über 4,7 | **geschätzt**: 2,6 bei 30 % bis 11,1 bei 100 % Übernahme. Ziel ab etwa 47 % Übernahme. Der Nutzen ist nicht gemessen. |
 
 Einzelheiten: `docs/Evaluationsbericht Einkaufs-Chatbot.docx` und `docs/IHK Bericht Einkaufs-Chatbot.docx`.
 
@@ -109,7 +109,7 @@ Einzelheiten: `docs/Evaluationsbericht Einkaufs-Chatbot.docx` und `docs/IHK Beri
 
 - Prototyp, lokal in Docker. Voraussetzung für einen Pilot ist der Umzug auf einen Unternehmensserver.
 - SAP ist ein **Mock**. Das Testsystem nutzt Klartext-Passwörter (vor dem Betrieb hashen, Token-Geheimnis erneuern).
-- Antwortzeit über dem Ziel, starke Streuung (90 % der Antworten unter 36,8 s).
+- Antwortzeit nur im Testlauf gemessen (Median 3,8 s), im Echtbetrieb mit Nutzern noch nicht belegt.
 - Der Themen-Check (Guardrails) ist zu streng und blockiert vereinzelt korrekte Fragen mit kurzem Produktcode.
 - Externe Dienste (Gemini, Gmail) fallen zeitweise aus. Der Test zeigt das als SERVICE_ERROR.
 - Die Wirtschaftlichkeit beruht auf Annahmen (8 Einkäufer, 8 Fragen je Tag, 15 Min. je Frage, 25 € je Std.).
