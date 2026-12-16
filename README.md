@@ -78,7 +78,7 @@ Bei jedem Workflow steht, in welche Tabelle er schreibt. Genauer (Anmeldung, Tab
 | `docs/` | IHK-Bericht (Kosten und ROI in Kapitel 5), Evaluationsbericht, README, Startanleitung, Verbindungsprotokoll, Written Summary, One-page Business Case, EU AI Act und Responsible-AI-Checkliste (PDF), ROI-Rechner (xlsx) |
 | `praesentation/` | Präsentation (HTML, im Browser öffnen) |
 | `demo/` | Demo-Video: Chat, Dashboard und Hauptworkflow in Aktion |
-| `oberflaeche/` | Chat-Oberfläche und Dashboard (`Einkaufs-Chat-v4.html`, eine HTML-Seite) mit eigener Anleitung |
+| `oberflaeche/` | Chat-Oberfläche und Dashboard (`Einkaufs-Chat-v4.html`, eine HTML-Seite) |
 
 ## Import und Review in n8n
 
