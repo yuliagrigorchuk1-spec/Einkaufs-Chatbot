@@ -50,7 +50,7 @@ Zu jedem Hilfsworkflow gibt es ein eigenes Ablaufdiagramm.
 | Kosten-Analyse | Kosten je Lauf buchen | [Kosten-Analyse](docs/architektur/05-Kosten-Analyse.md) |
 | Qdrant | Datenblätter laden und löschen | [Qdrant](docs/architektur/06-Qdrant.md) |
 | SAP-Mock | Bestellungen als MCP-Server (nur lesen) | [SAP-Mock](docs/architektur/07-SAP-Mock.md) |
-| Workflow Testen | 22 automatische Tests | [Workflow Testen](docs/architektur/08-Workflow-Testen.md) |
+| Workflow Testen | 22 automatische Tests, wöchentlich montags 06:00 Uhr | [Workflow Testen](docs/architektur/08-Workflow-Testen.md) |
 
 ### 3. Überblick: wie alles zusammenhängt
 
@@ -86,7 +86,7 @@ Bei jedem Workflow steht, in welche Tabelle er schreibt. Genauer (Anmeldung, Tab
 2. In n8n: **Workflows → Import from File** und die Dateien aus `workflows/` importieren. Zuerst die Hilfsworkflows (SAP-Mock, Auth-Prüfung, Login, Qdrant, Kosten, Dashboard, Feedback), dann den Hauptworkflow.
 3. Eigene Zugangsdaten anlegen: Gemini (API-Key), Qdrant, optional Gmail (OAuth2). **Im Repository sind keine Zugangsdaten.** Die Empfängeradresse im Gmail-Node (`einkaufsteam@example.com`) ist ein Platzhalter.
 4. Die Data Tables (Benutzer, Logging Sheet, Kosten, Kosten Läufe, Testergebnisse) laut `docs/Startanleitung Einkaufs-Chatbot.docx` anlegen und die Datenblätter über den Workflow „Qdrant“ laden.
-5. Review: Hauptworkflow öffnen, den Webhook testen (Chat-Oberfläche `oberflaeche/Einkaufs-Chat-v4.html`), danach im Reiter **Executions** Eingabe, Ablauf und Antwort ansehen. Der Workflow „Workflow Testen“ führt die 22 Testfragen aus.
+5. Review: Hauptworkflow öffnen, den Webhook testen (Chat-Oberfläche `oberflaeche/Einkaufs-Chat-v4.html`), danach im Reiter **Executions** Eingabe, Ablauf und Antwort ansehen. Der Workflow „Workflow Testen“ führt die 22 Testfragen aus (von Hand oder automatisch jeden Montag um 06:00 Uhr).
 
 ## Nachweis der Ausführung
 

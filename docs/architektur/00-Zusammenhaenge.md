@@ -81,7 +81,7 @@ flowchart LR
 
 ## 5. Workflow Testen: Wie wird alles geprüft?
 
-Der Workflow **Workflow Testen** meldet sich als Testbenutzer an und stellt dem Hauptworkflow 22 Testfragen, genau wie ein Nutzer im Chat.
+Der Workflow **Workflow Testen** meldet sich als Testbenutzer an und stellt dem Hauptworkflow 22 Testfragen, genau wie ein Nutzer im Chat. Er startet per Aufruf oder automatisch jeden Montag um 06:00 Uhr.
 
 ```mermaid
 ---

@@ -1,7 +1,7 @@
 # Workflow Testen
 
 **Datei:** `workflows/Hilfsworkflow Workflow Testen.json`  
-**Auslöser:** Manueller Start (Execute-Workflow-Trigger).  
+**Auslöser:** Manueller Start (Execute-Workflow-Trigger) oder automatisch jeden Montag um 06:00 Uhr (Schedule-Trigger „Wöchentlicher Start“, Zeitzone Europe/Berlin).  
 **Aufgabe:** Schickt 22 Testfragen durch den echten Chatbot und prüft, ob die richtige Stufe reagiert.
 
 ```mermaid
@@ -10,7 +10,8 @@ title: "Workflow: Workflow Testen"
 ---
 %%{init: {'theme':'base','themeVariables':{'fontSize':'20px','primaryColor':'#EEF1FA','primaryBorderColor':'#233F6B','lineColor':'#444','primaryTextColor':'#111'}}}%%
 flowchart TD
-  S[Tests starten] --> TH[(Benutzer<br/>Tester holen)]
+  W[Wöchentlicher Start<br/>Mo 06:00 Uhr] --> TH[(Benutzer<br/>Tester holen)]
+  S[Tests starten] --> TH
   TH --> TL[Test-Login]
   TL --> TD[22 Testfälle<br/>mit Soll-Stufe]
   TD --> WT[Frage an den<br/>Hauptworkflow senden]
@@ -39,6 +40,6 @@ flowchart TD
 | Zugriff | 20, 21 |
 | Antwort-Prüfung | 22 |
 
-Die einzelnen Fälle stehen in `docs/Testbatterie Einkaufs-Chatbot.docx`. Fällt ein externer Dienst aus, wird der Test einmal wiederholt. Bleibt der Ausfall, steht SERVICE_ERROR in der Tabelle.
+Die einzelnen Fälle stehen in `docs/Testbatterie Einkaufs-Chatbot.docx`. Fällt ein externer Dienst aus, wird der Test einmal wiederholt. Bleibt der Ausfall, steht SERVICE_ERROR in der Tabelle. Der wöchentliche Lauf macht 22 echte Gemini-Anfragen (rund 3 Cent) und schreibt 22 Zeilen in Logging Sheet und Kosten; bei Fehlern wird keine E-Mail verschickt.
 
 [Zurück zu den Zusammenhängen](00-Zusammenhaenge.md)
