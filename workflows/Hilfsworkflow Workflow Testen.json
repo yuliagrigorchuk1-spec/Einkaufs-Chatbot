@@ -315,7 +315,7 @@
     },
     {
       "parameters": {
-        "content": "**1 Start**\nStartet den Testlauf (Button oder Aufruf).",
+        "content": "**1 Start**\nStartet den Testlauf: Button, Aufruf oder automatisch jeden Montag um 06:00 Uhr.",
         "height": 120,
         "width": 150,
         "color": 4
@@ -571,6 +571,31 @@
       ],
       "id": "b95c8dca-6462-4355-9a3e-e18b402b2e76",
       "name": "Retry vorbereiten"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "weeksInterval": 1,
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 6,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -1440,
+        20
+      ],
+      "id": "91226f1f-e642-4f0d-abfd-c7ba3cfacbd7",
+      "name": "Wöchentlicher Start"
     }
   ],
   "pinData": {},
@@ -720,13 +745,25 @@
           }
         ]
       ]
+    },
+    "Wöchentlicher Start": {
+      "main": [
+        [
+          {
+            "node": "Tester holen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": true,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate",
-    "availableInMCP": false
+    "availableInMCP": false,
+    "timezone": "Europe/Berlin"
   },
   "versionId": "c1613604-f0b8-4626-884d-713548af4c15",
   "meta": {
