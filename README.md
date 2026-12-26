@@ -103,7 +103,7 @@ Das Video in `demo/` zeigt eine Frage im Chat, die Ausführung im Hauptworkflow,
 | K6 bis K8 | Nutzerzufriedenheit, Quellen | siehe Evaluationsbericht; K6 und K7 mit echten Nutzern offen |
 | ROI im ersten Jahr (K9) | über 4,0 | **geschätzt**: 2,5 bei 30 % bis 7,1 bei 100 % Übernahme, inkl. Nacharbeit bei Fehlern (Annahmen). Ziel bei 50 % und 100 % Übernahme erreicht. Der Nutzen ist nicht gemessen. |
 
-Einzelheiten: `docs/Evaluationsbericht Einkaufs-Chatbot.docx` und `docs/IHK Bericht Einkaufs-Chatbot (Kapitel 1 bis 6).docx`.
+Einzelheiten: `docs/Evaluationsbericht Einkaufs-Chatbot (Tests und Ergebnisse).docx` und `docs/IHK Bericht Einkaufs-Chatbot (Kapitel 1 bis 6).docx`.
 
 ## Bekannte Grenzen
 
