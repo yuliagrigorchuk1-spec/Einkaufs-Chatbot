@@ -75,7 +75,7 @@ Bei jedem Workflow steht, in welche Tabelle er schreibt. Genauer (Anmeldung, Tab
 |---|---|
 | `workflows/` | exportierte n8n-Workflows (`.json`): Haupt- und Hilfsworkflows |
 | `docs/architektur/` | Ablaufdiagramm je Hilfsworkflow und Übersicht, wie die Workflows zusammenhängen |
-| `docs/` | IHK-Bericht (Kosten und ROI in Kapitel 5), Evaluationsbericht, README, Startanleitung, Verbindungsprotokoll, Written Summary, One-page Business Case, EU AI Act und Responsible-AI-Checkliste (PDF), ROI-Rechner (xlsx) |
+| `docs/` | IHK-Bericht, Kapitel 1 bis 6 (Kosten und ROI in Kapitel 5), Evaluationsbericht, README, Startanleitung, Verbindungsprotokoll, Written Summary, One-page Business Case, EU AI Act und Responsible-AI-Checkliste (PDF), ROI-Rechner (xlsx) |
 | `praesentation/` | Präsentation (HTML, im Browser öffnen) |
 | `demo/` | Demo-Video: Chat, Dashboard und Hauptworkflow in Aktion |
 | `oberflaeche/` | Chat-Oberfläche und Dashboard (`Einkaufs-Chat-v4.html`, eine HTML-Seite) |
@@ -103,7 +103,7 @@ Das Video in `demo/` zeigt eine Frage im Chat, die Ausführung im Hauptworkflow,
 | K6 bis K8 | Nutzerzufriedenheit, Quellen | siehe Evaluationsbericht; K6 und K7 mit echten Nutzern offen |
 | ROI im ersten Jahr (K9) | über 4,0 | **geschätzt**: 2,5 bei 30 % bis 7,1 bei 100 % Übernahme, inkl. Nacharbeit bei Fehlern (Annahmen). Ziel bei 50 % und 100 % Übernahme erreicht. Der Nutzen ist nicht gemessen. |
 
-Einzelheiten: `docs/Evaluationsbericht Einkaufs-Chatbot.docx` und `docs/IHK Bericht Einkaufs-Chatbot.docx`.
+Einzelheiten: `docs/Evaluationsbericht Einkaufs-Chatbot.docx` und `docs/IHK Bericht Einkaufs-Chatbot (Kapitel 1 bis 6).docx`.
 
 ## Bekannte Grenzen
 
